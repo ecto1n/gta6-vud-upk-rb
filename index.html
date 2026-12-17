@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VI // VICE CITY — Возбуждение уголовного дела (УПК РБ)</title>
+  <meta property="og:title" content="VI // Vice City — Возбуждение уголовного дела (УПК РБ)" />
+  <meta property="og:description" content="10 интерактивных миссий с Люсией и Джейсоном, 10-раундовый блиц и справочник по главам 20–21 УПК Республики Беларусь." />
+  <meta property="og:image" content="https://ecto1n.github.io/gta6-vud-upk-rb/backdrop.jpg" />
+  <meta name="theme-color" content="#08080b" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #08080b;
+      color: #f3efe6;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .vi-app {
+      --vi-bg: #08080b;
+      --vi-surface: #111116;
+      --vi-surface-2: #17171f;
+      --vi-ink: #f3efe6;
+      --vi-muted: #9893a3;
+      --vi-line: rgba(243, 239, 230, 0.1);
+      --vi-line-strong: rgba(243, 239, 230, 0.22);
+      --vi-coral: #ff6b4a;
+      --vi-amber: #f4b266;
+      --vi-rose: #e8486b;
+      --vi-teal: #2ec4b6;
+      --vi-gold: #e7c66c;
+
+      min-height: 100%;
+      background: var(--vi-bg);
+      color: var(--vi-ink);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle analog cinema grain */
+    .vi-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .vi-display {
+      font-family: Impact, 'Arial Narrow', 'Segoe UI Black', 'Helvetica Neue', sans-serif;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+    }
+
+    .vi-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Top Rockstar HUD bar */
+    .vi-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 8, 11, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--vi-line);
+    }
+
+    .vi-sunset-hairline {
+      height: 2px;
+      background: linear-gradient(90deg, #ff6b4a 0%, #e8486b 45%, #f4b266 78%, #2ec4b6 100%);
+    }
+
+    /* Wanted / Mastery Stars (sharp GTA silhouette) */
+    .vi-star-svg {
+      width: 15px;
+      height: 15px;
+      fill: rgba(243, 239, 230, 0.14);
+      transition: fill 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+    }
+    .vi-star-svg.on {
+      fill: var(--vi-gold);
+      filter: drop-shadow(0 0 5px rgba(231, 198, 108, 0.5));
+      transform: scale(1.08);
+    }
+
+    /* Equalizer bars for Leonida Dusk FM */
+    .vi-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 14px;
+    }
+    .vi-eq span {
+      display: block;
+      width: 3px;
+      height: 4px;
+      background: var(--vi-amber);
+      border-radius: 1px;
+      transition: height 0.2s ease;
+    }
+    .vi-eq.playing span:nth-child(1) { animation: eqBounce 1.1s ease-in-out infinite; }
+    .vi-eq.playing span:nth-child(2) { animation: eqBounce 0.85s ease-in-out 0.2s infinite; }
+    .vi-eq.playing span:nth-child(3) { animation: eqBounce 1.25s ease-in-out 0.4s infinite; }
+    @keyframes eqBounce {
+      0%, 100% { height: 3px; }
+      50% { height: 12px; }
+    }
+
+    /* ==================== CINEMATIC STAGE (BACKDROP + LUCIA & JASON) ==================== */
+    .vi-stage {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--vi-line-strong);
+      background: #0d0d12;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .vi-stage-bg {
+      position: absolute;
+      inset: -18px;
+      background-image: url("./backdrop.jpg");
+      background-size: cover;
+      background-position: center 42%;
+      filter: brightness(0.58) saturate(1.05);
+      transform: scale(1.04);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+      will-change: transform;
+    }
+
+    .vi-stage.wasted-fx .vi-stage-bg {
+      filter: grayscale(92%) brightness(0.35) contrast(1.25);
+    }
+
+    .vi-stage.passed-fx .vi-stage-bg {
+      filter: brightness(0.72) saturate(1.22);
+    }
+
+    .vi-stage-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(8, 8, 11, 0.45) 0%, rgba(8, 8, 11, 0.15) 35%, rgba(8, 8, 11, 0.88) 88%, rgba(8, 8, 11, 0.98) 100%),
+        linear-gradient(90deg, rgba(8, 8, 11, 0.72) 0%, rgba(8, 8, 11, 0.15) 45%, rgba(8, 8, 11, 0.72) 100%);
+    }
+
+    #atmosphereCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.75;
+    }
+
+    /* Lucia & Jason Portrait Cards */
+    .vi-char-card {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(243, 239, 230, 0.14);
+      background: #0f0f15;
+      cursor: pointer;
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        filter 0.45s ease,
+        box-shadow 0.45s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .vi-char-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 3.45;
+      overflow: hidden;
+      background: #14121d;
+    }
+
+    .vi-char-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      will-change: transform;
+    }
+
+    /* Alive breathing & subtle camera drift animations (staggered!) */
+    .vi-char-lucia .vi-char-img {
+      animation: luciaIdle 7.8s ease-in-out infinite;
+    }
+    .vi-char-jason .vi-char-img {
+      animation: jasonIdle 8.9s ease-in-out infinite;
+    }
+
+    @keyframes luciaIdle {
+      0%, 100% { transform: scale(1.03) translate3d(0, 0, 0); }
+      50% { transform: scale(1.075) translate3d(-3px, -4px, 0); }
+    }
+    @keyframes jasonIdle {
+      0%, 100% { transform: scale(1.035) translate3d(0, 0, 0); }
+      50% { transform: scale(1.075) translate3d(3px, -3px, 0); }
+    }
+
+    /* Sunset light sweep across active portrait */
+    .vi-char-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background: linear-gradient(125deg, transparent 28%, rgba(255, 178, 102, 0.2) 48%, transparent 68%);
+      background-size: 220% 220%;
+    }
+    .vi-char-card.speaking .vi-char-sheen {
+      opacity: 1;
+      animation: sheenSweep 4.2s ease-in-out infinite;
+    }
+    @keyframes sheenSweep {
+      0% { background-position: 140% 0%; }
+      50% { background-position: -40% 100%; }
+      100% { background-position: 140% 0%; }
+    }
+
+    .vi-char-card.speaking.vi-char-lucia {
+      transform: translateY(-4px) scale(1.025);
+      border-color: rgba(255, 107, 74, 0.72);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 107, 74, 0.25);
+      filter: brightness(1.05);
+    }
+
+    .vi-char-card.speaking.vi-char-jason {
+      transform: translateY(-4px) scale(1.025);
+      border-color: rgba(46, 196, 182, 0.72);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(46, 196, 182, 0.25);
+      filter: brightness(1.05);
+    }
+
+    .vi-char-card.dimmed {
+      filter: brightness(0.68) saturate(0.82);
+      transform: scale(0.985);
+    }
+
+    .vi-stage.wasted-fx .vi-char-card {
+      filter: grayscale(88%) contrast(1.16) brightness(0.75);
+      animation: cameraShake 0.42s ease;
+    }
+
+    @keyframes cameraShake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+      100% { transform: translateX(0); }
+    }
+
+    .vi-char-gradient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent 52%, rgba(8, 8, 11, 0.92) 100%);
+    }
+
+    /* GTA Classic Subtitles */
+    .vi-subtitle-bar {
+      position: relative;
+      z-index: 5;
+      background: linear-gradient(90deg, rgba(8, 8, 11, 0.92), rgba(14, 14, 20, 0.88));
+      border-top: 1px solid var(--vi-line);
+      padding: 12px 18px;
+    }
+    .vi-subtitle-text {
+      font-size: 14px;
+      line-height: 1.48;
+      color: #f6f3ec;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Navigation Tabs (Rockstar Pause Menu style) */
+    .vi-nav {
+      display: flex;
+      gap: 2px;
+      border-bottom: 1px solid var(--vi-line);
+      overflow-x: auto;
+    }
+    .vi-nav-btn {
+      position: relative;
+      padding: 12px 18px;
+      background: transparent;
+      border: none;
+      color: var(--vi-muted);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+    .vi-nav-btn:hover {
+      color: var(--vi-ink);
+      background: rgba(243, 239, 230, 0.04);
+    }
+    .vi-nav-btn.active {
+      color: #ffffff;
+      background: rgba(243, 239, 230, 0.06);
+    }
+    .vi-nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--vi-coral), var(--vi-amber));
+    }
+
+    /* Case Rail */
+    .vi-case-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 9px 10px;
+      background: var(--vi-surface);
+      border: 1px solid var(--vi-line);
+      border-radius: 4px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .vi-case-btn:hover {
+      border-color: var(--vi-line-strong);
+      background: var(--vi-surface-2);
+    }
+    .vi-case-btn.current {
+      border-color: var(--vi-amber);
+      background: rgba(244, 178, 102, 0.09);
+    }
+    .vi-case-btn.passed {
+      border-left: 3px solid var(--vi-teal);
+    }
+    .vi-case-btn.failed {
+      border-left: 3px solid var(--vi-rose);
+    }
+
+    /* Editorial Panels */
+    .vi-panel {
+      background: var(--vi-surface);
+      border: 1px solid var(--vi-line);
+      border-radius: 6px;
+    }
+
+    /* Answer Options */
+    .vi-opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      background: #14141b;
+      border: 1px solid var(--vi-line);
+      border-radius: 5px;
+      color: var(--vi-ink);
+      font-size: 14px;
+      line-height: 1.48;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+    .vi-opt:hover:not(:disabled) {
+      border-color: rgba(244, 178, 102, 0.55);
+      background: #1b1b24;
+      transform: translateX(2px);
+    }
+    .vi-opt.selected {
+      border-color: var(--vi-amber);
+      background: rgba(244, 178, 102, 0.1);
+    }
+    .vi-opt.correct {
+      border-color: var(--vi-teal) !important;
+      background: rgba(46, 196, 182, 0.12) !important;
+    }
+    .vi-opt.wrong {
+      border-color: var(--vi-rose) !important;
+      background: rgba(232, 72, 107, 0.12) !important;
+      color: #f3c4ce;
+    }
+
+    /* Checklist & Audit Document Lines */
+    .vi-check-item {
+      padding: 12px 14px;
+      background: #14141b;
+      border: 1px solid var(--vi-line);
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .vi-check-item:hover:not(.locked) {
+      border-color: var(--vi-line-strong);
+      background: #1a1a23;
+    }
+    .vi-check-item.picked {
+      border-color: var(--vi-teal);
+      background: rgba(46, 196, 182, 0.1);
+    }
+    .vi-check-item.flagged {
+      border-color: var(--vi-coral);
+      background: rgba(255, 107, 74, 0.11);
+    }
+    .vi-check-item.res-ok {
+      border-color: var(--vi-teal);
+      background: rgba(46, 196, 182, 0.11);
+    }
+    .vi-check-item.res-bad {
+      border-color: var(--vi-rose);
+      background: rgba(232, 72, 107, 0.13);
+    }
+
+    /* Buttons */
+    .vi-btn-primary {
+      background: #f3efe6;
+      color: #09090c;
+      border: none;
+      border-radius: 4px;
+      padding: 11px 20px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    }
+    .vi-btn-primary:hover:not(:disabled) {
+      background: var(--vi-amber);
+      transform: translateY(-1px);
+    }
+    .vi-btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .vi-btn-ghost {
+      background: transparent;
+      color: var(--vi-ink);
+      border: 1px solid var(--vi-line-strong);
+      border-radius: 4px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .vi-btn-ghost:hover {
+      border-color: var(--vi-amber);
+      background: rgba(243, 239, 230, 0.05);
+    }
+
+    /* Result Stamp */
+    .vi-verdict-passed {
+      border-left: 3px solid var(--vi-gold);
+      background: linear-gradient(90deg, rgba(231, 198, 108, 0.11), rgba(17, 17, 22, 0.96));
+      animation: fadeUp 0.28s ease;
+    }
+    .vi-verdict-wasted {
+      border-left: 3px solid var(--vi-rose);
+      background: linear-gradient(90deg, rgba(232, 72, 107, 0.13), rgba(17, 17, 22, 0.96));
+      animation: fadeUp 0.28s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Blitz Controls */
+    .vi-blitz-choice {
+      padding: 16px 14px;
+      border-radius: 5px;
+      background: #14141b;
+      border: 1px solid var(--vi-line-strong);
+      color: var(--vi-ink);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .vi-blitz-choice.is-true:hover:not(:disabled) {
+      border-color: var(--vi-teal);
+      background: rgba(46, 196, 182, 0.12);
+    }
+    .vi-blitz-choice.is-false:hover:not(:disabled) {
+      border-color: var(--vi-rose);
+      background: rgba(232, 72, 107, 0.12);
+    }
+    .vi-blitz-choice:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Range slider (quiet volume) */
+    input[type="range"].vi-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      background: rgba(243, 239, 230, 0.2);
+      border-radius: 99px;
+      outline: none;
+      width: 68px;
+    }
+    input[type="range"].vi-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--vi-amber);
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .vi-char-img-wrap { aspect-ratio: 1 / 1.08; }
+    }
+  </style>
+</head>
+<body>
+  <div class="vi-app">
+    <div class="vi-grain" aria-hidden="true"></div>
+
+    <!-- TOP ROCKSTAR HUD -->
+    <div class="vi-topbar">
+      <div class="vi-sunset-hairline"></div>
+      <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="vi-display text-xl tracking-wider leading-none" style="background: linear-gradient(95deg, #f4b266, #ff6b4a, #e8486b); -webkit-background-clip: text; background-clip: text; color: transparent;">
+            VICE CITY // VI
+          </div>
+          <span class="hidden sm:inline-block h-4 w-px" style="background: rgba(243,239,230,0.16);"></span>
+          <span class="vi-mono text-xs tracking-wider uppercase" style="color: var(--vi-muted);">
+            УПК РБ • ГЛ. 20–21
+          </span>
+        </div>
+
+        <!-- Wanted Stars + RP -->
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-1" id="hudStars" title="Уровень прохождения"></div>
+          <div class="vi-mono text-xs flex items-center gap-1.5">
+            <span style="color: var(--vi-muted);">RP</span>
+            <strong id="hudRp" class="text-sm" style="color: var(--vi-gold);">0</strong>
+          </div>
+          <div class="hidden md:block text-xs uppercase tracking-wider font-semibold" id="hudRank" style="color: var(--vi-ink);">
+            Стажёр
+          </div>
+        </div>
+
+        <!-- Quiet GTA VI Radio Dusk FM Control -->
+        <div class="flex items-center gap-2.5">
+          <button id="audioToggleBtn" type="button" class="flex items-center gap-2 px-2.5 py-1.5 rounded text-xs font-semibold uppercase tracking-wider border transition"
+            style="border-color: var(--vi-line-strong); background: rgba(243,239,230,0.04); color: var(--vi-ink); cursor: pointer;">
+            <span class="vi-eq" id="audioEq"><span></span><span></span><span></span></span>
+            <span id="audioBtnLabel">DUSK FM</span>
+          </button>
+          <input id="volumeSlider" type="range" min="0" max="100" value="22" class="vi-slider" title="Громкость фона и эффектов" aria-label="Громкость" />
+          <button id="resetAllBtn" type="button" class="text-xs uppercase tracking-wider px-2 py-1.5 rounded border"
+            style="border-color: var(--vi-line); color: var(--vi-muted); background: transparent; cursor: pointer;" title="Сбросить прогресс">
+            Сброс
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+
+      <!-- CINEMATIC STAGE: VICE CITY BACKDROP + ANIMATED LUCIA & JASON -->
+      <section id="cinematicStage" class="vi-stage">
+        <div id="stageBg" class="vi-stage-bg"></div>
+        <canvas id="atmosphereCanvas"></canvas>
+        <div class="vi-stage-vignette"></div>
+
+        <div class="relative z-10 p-4 sm:p-6">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+            <!-- Left: Editorial Title & Shift Progress -->
+            <div class="md:col-span-5 space-y-3">
+              <div class="flex items-center gap-2 vi-mono text-xs tracking-widest uppercase" style="color: var(--vi-amber);">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--vi-coral); display: inline-block;"></span>
+                <span id="stageLocation">LEONIDA • ОУШЕН-ДРАЙВ</span>
+              </div>
+              <h1 class="vi-display text-3xl sm:text-4xl leading-none text-white">
+                ВОЗБУЖДЕНИЕ<br />УГОЛОВНОГО ДЕЛА
+              </h1>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: #cfc9d8; max-width: 38ch;">
+                Десять дел и блиц-проверка строго по <strong>УПК Республики Беларусь</strong>.
+                Нажми на Люсию или Джейсона, чтобы услышать их реплику.
+              </p>
+
+              <!-- Compact progress metrics -->
+              <div class="pt-1 space-y-1.5">
+                <div class="flex items-center justify-between vi-mono text-xs" style="color: var(--vi-muted);">
+                  <span>ДЕЛА: <strong id="hudMissions" class="text-white">0/10</strong></span>
+                  <span>БЛИЦ: <strong id="hudBlitz" class="text-white">0/10</strong></span>
+                  <span id="hudPercent" style="color: var(--vi-teal);">0%</span>
+                </div>
+                <div style="height: 3px; background: rgba(243,239,230,0.14); border-radius: 2px; overflow: hidden;">
+                  <div id="hudBar" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--vi-coral), var(--vi-amber), var(--vi-teal)); transition: width 0.4s ease;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Animated Lucia & Jason Portraits -->
+            <div class="md:col-span-7 grid grid-cols-2 gap-3 sm:gap-4">
+              <!-- LUCIA -->
+              <div id="cardLucia" class="vi-char-card vi-char-lucia speaking" role="button" tabindex="0" aria-label="Люсия Каминос — получить комментарий">
+                <div class="vi-char-img-wrap">
+                  <img src="./lucia.jpg" alt="Люсия" class="vi-char-img" />
+                  <div class="vi-char-sheen"></div>
+                  <div class="vi-char-gradient"></div>
+                  <div class="absolute top-2.5 left-2.5 vi-mono text-xs px-2 py-0.5 uppercase tracking-wider"
+                    style="background: rgba(8,8,11,0.72); border-left: 2px solid var(--vi-coral); color: #f3efe6;">
+                    LUCIA
+                  </div>
+                  <div id="luciaSpeakTag" class="absolute top-2.5 right-2.5 vi-mono text-xs px-1.5 py-0.5 uppercase"
+                    style="background: rgba(255,107,74,0.88); color: #09090c; font-weight: 800;">
+                    ON AIR
+                  </div>
+                  <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between">
+                    <div>
+                      <div class="vi-display text-lg leading-none text-white">ЛЮСИЯ</div>
+                      <div class="text-xs mt-0.5" style="color: #d6d0df;">Фигурант // Вайс-Сити</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- JASON -->
+              <div id="cardJason" class="vi-char-card vi-char-jason dimmed" role="button" tabindex="0" aria-label="Джейсон Дюваль — получить комментарий">
+                <div class="vi-char-img-wrap">
+                  <img src="./jason.jpg" alt="Джейсон" class="vi-char-img" />
+                  <div class="vi-char-sheen"></div>
+                  <div class="vi-char-gradient"></div>
+                  <div class="absolute top-2.5 left-2.5 vi-mono text-xs px-2 py-0.5 uppercase tracking-wider"
+                    style="background: rgba(8,8,11,0.72); border-left: 2px solid var(--vi-teal); color: #f3efe6;">
+                    JASON
+                  </div>
+                  <div id="jasonSpeakTag" class="hidden absolute top-2.5 right-2.5 vi-mono text-xs px-1.5 py-0.5 uppercase"
+                    style="background: rgba(46,196,182,0.92); color: #09090c; font-weight: 800;">
+                    ON AIR
+                  </div>
+                  <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between">
+                    <div>
+                      <div class="vi-display text-lg leading-none text-white">ДЖЕЙСОН</div>
+                      <div class="text-xs mt-0.5" style="color: #d6d0df;">Напарник // Леонида</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classic GTA Subtitles Bar -->
+        <div class="vi-subtitle-bar flex items-start gap-3">
+          <span id="subSpeaker" class="vi-mono text-xs font-bold uppercase tracking-wider px-2 py-0.5 shrink-0 mt-0.5"
+            style="background: rgba(255,107,74,0.18); color: var(--vi-amber); border: 1px solid rgba(255,107,74,0.4);">
+            ЛЮСИЯ
+          </span>
+          <p id="subText" class="vi-subtitle-text m-0">
+            Смена началась. Если следователь ошибётся хоть в одной статье УПК РБ — мы уходим чистыми. Посмотрим, на что ты способен.
+          </p>
+        </div>
+      </section>
+
+      <!-- PAUSE-MENU STYLE NAVIGATION -->
+      <nav class="vi-nav" role="tablist">
+        <button type="button" class="vi-nav-btn active" data-tab="missions" role="tab" aria-selected="true">
+          01 / Миссии (10)
+        </button>
+        <button type="button" class="vi-nav-btn" data-tab="blitz" role="tab" aria-selected="false">
+          02 / Мини-блиц (10)
+        </button>
+        <button type="button" class="vi-nav-btn" data-tab="dossier" role="tab" aria-selected="false">
+          03 / Кодекс УПК РБ
+        </button>
+      </nav>
+
+      <!-- ==================== TAB 1: 10 MISSIONS ==================== -->
+      <section id="panel-missions" class="space-y-4">
+        <div id="caseRail" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+        <article id="missionBoard" class="vi-panel p-5 sm:p-6 space-y-5"></article>
+      </section>
+
+      <!-- ==================== TAB 2: 10-ROUND MINI-BLITZ ==================== -->
+      <section id="panel-blitz" class="hidden space-y-4">
+        <div class="vi-panel p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b" style="border-color: var(--vi-line);">
+            <div>
+              <div class="flex items-center gap-2.5 vi-mono text-xs uppercase tracking-widest" style="color: var(--vi-amber);">
+                <span>DISPATCH // HOT PURSUIT</span>
+                <span id="blitzStreakTag" class="hidden px-2 py-0.5 rounded" style="background: rgba(231,198,108,0.16); color: var(--vi-gold);">
+                  STREAK x2
+                </span>
+              </div>
+              <h2 class="vi-display text-2xl text-white mt-1">МИНИ-БЛИЦ: ПРАВДА ИЛИ ПРОЦЕССУАЛЬНЫЙ ФЕЙК</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="blitzTimerBtn" type="button" class="vi-btn-ghost">
+                Таймер 15с: <span id="blitzTimerLabel" style="color: var(--vi-muted);">ВЫКЛ</span>
+              </button>
+              <button id="blitzRestartBtn" type="button" class="vi-btn-ghost">Заново</button>
+            </div>
+          </div>
+
+          <div id="blitzStage"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: DOSSIER УПК РБ ==================== -->
+      <section id="panel-dossier" class="hidden space-y-4">
+        <div class="vi-panel p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b" style="border-color: var(--vi-line);">
+            <div>
+              <div class="vi-mono text-xs uppercase tracking-widest" style="color: var(--vi-teal);">СПРАВОЧНИК СЛЕДОВАТЕЛЯ</div>
+              <h2 class="vi-display text-2xl text-white mt-1">УПК РЕСПУБЛИКИ БЕЛАРУСЬ • ГЛАВЫ 20–21</h2>
+            </div>
+            <div class="vi-mono text-xs" style="color: var(--vi-muted);">№ 295-З от 16.07.1999</div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded border space-y-2" style="background: #14141b; border-color: var(--vi-line);">
+              <div class="vi-mono text-xs font-bold uppercase tracking-wider" style="color: var(--vi-amber);">Ст. 166 • Поводы к возбуждению УД</div>
+              <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm leading-relaxed" style="color: #dbd6e4;">
+                <li>Заявления граждан <span style="color: var(--vi-coral);">(анонимные не повод — ч. 5 ст. 168; но без анкетных данных при угрозе безопасности допустимо — ч. 6 ст. 168)</span></li>
+                <li>Явка с повинной (ст. 169)</li>
+                <li>Сообщение должностных лиц госорганов, иных организаций (ст. 170)</li>
+                <li>Сообщение о преступлении в СМИ (ст. 171)</li>
+                <li>Непосредственное обнаружение органом уголовного преследования сведений, указывающих на признаки преступления</li>
+              </ol>
+            </div>
+
+            <div class="p-4 rounded border space-y-2" style="background: #14141b; border-color: var(--vi-line);">
+              <div class="vi-mono text-xs font-bold uppercase tracking-wider" style="color: var(--vi-teal);">Ст. 167 • Основания к возбуждению УД</div>
+              <ul class="space-y-2 text-xs sm:text-sm leading-relaxed" style="color: #dbd6e4;">
+                <li><strong class="text-white">1.</strong> Наличие достаточных данных, указывающих на признаки преступления, при отсутствии обстоятельств, исключающих производство (ст. 29 УПК РБ).</li>
+                <li><strong class="text-white">2.</strong> <strong style="color: var(--vi-gold);">Исчезновение лица</strong>, если в течение <strong class="text-white">10 суток</strong> с момента подачи заявления ОРМ не установили его местонахождение.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded border space-y-2.5" style="background: #14141b; border-color: var(--vi-line);">
+              <div class="vi-mono text-xs font-bold uppercase tracking-wider" style="color: var(--vi-amber);">Ч. 3 ст. 173 • Сроки рассмотрения</div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded border" style="border-color: var(--vi-line); background: #101016;">
+                  <div class="font-bold text-white">до 3 суток</div>
+                  <div style="color: var(--vi-muted);">Общий срок решения</div>
+                </div>
+                <div class="p-2.5 rounded border" style="border-color: var(--vi-line); background: #101016;">
+                  <div class="font-bold text-white">до 10 суток</div>
+                  <div style="color: var(--vi-muted);">Проверка оснований</div>
+                </div>
+                <div class="p-2.5 rounded border" style="border-color: var(--vi-line); background: #101016;">
+                  <div class="font-bold" style="color: var(--vi-amber);">до 1 месяца</div>
+                  <div style="color: var(--vi-muted);">Продление прокурором</div>
+                </div>
+                <div class="p-2.5 rounded border" style="border-color: var(--vi-line); background: #101016;">
+                  <div class="font-bold" style="color: var(--vi-coral);">до 3 месяцев</div>
+                  <div style="color: var(--vi-muted);">Вышестоящим прокурором</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded border space-y-2" style="background: #14141b; border-color: var(--vi-line);">
+              <div class="vi-mono text-xs font-bold uppercase tracking-wider" style="color: var(--vi-teal);">Ч. 1 ст. 174 • 4 вида решений</div>
+              <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm leading-relaxed" style="color: #dbd6e4;">
+                <li>О возбуждении уголовного дела <span style="color: var(--vi-muted);">(копия прокурору за 24 ч — ч. 2 ст. 175)</span></li>
+                <li>Об отказе в возбуждении уголовного дела (ст. 29, 178)</li>
+                <li>О передаче заявления, сообщения по подследственности</li>
+                <li>О прекращении проверки и разъяснении права возбудить в суде дело частного обвинения (ст. 426)</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="p-4 rounded border space-y-3" style="background: #14141b; border-color: var(--vi-line);">
+            <div class="vi-mono text-xs font-bold uppercase tracking-wider text-white">Ч. 2 ст. 173 • Допустимые и запрещённые действия до ВУД</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+              <div class="p-3 rounded" style="background: rgba(46,196,182,0.08); border-left: 2px solid var(--vi-teal); color: #d8f6f3;">
+                <div class="font-bold uppercase tracking-wider mb-1" style="color: var(--vi-teal);">Разрешено до возбуждения УД</div>
+                Получение объяснений, образцов для сравнительного исследования; истребование доп. документов; проверка ФХД; осмотр места происшествия, помещения/владения (<strong>не являющегося жилищем</strong>), компьютерной информации, трупа, местности, предметов, документов; освидетельствование; <strong>задержание и личный обыск при задержании</strong>; проведение экспертиз; эксгумация.
+              </div>
+              <div class="p-3 rounded" style="background: rgba(232,72,107,0.08); border-left: 2px solid var(--vi-rose); color: #f5d8df;">
+                <div class="font-bold uppercase tracking-wider mb-1" style="color: var(--vi-rose);">Запрещено до возбуждения УД</div>
+                Обыск жилища (квартиры, дома, номера мотеля), допрос (вместо него — объяснения), очная ставка, предъявление для опознания, проверка показаний на месте, следственный эксперимент.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. LEONIDA DUSK FM — QUIET CINEMATIC GTA VI AMBIENT & UI SOUND ENGINE
+       Warm low-passed Miami sunset chords + faint ocean dusk breeze + muted Rockstar SFX
+       ========================================================================= */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let musicGain = null;
+      let musicFilter = null;
+      let sfxGain = null;
+      let isPlaying = false;
+      let userMuted = false;
+      let volume = 0.22; // Quiet default
+      let chordTimer = null;
+      let noiseNode = null;
+      let chordStep = 0;
+
+      // Lush Vice City dusk progression (Am9 -> Fmaj7 -> Cmaj7 -> Em7)
+      const CHORDS = [
+        { bass: 110.0, notes: [220.0, 261.63, 329.63, 392.0, 493.88], melody: [659.25, 587.33] },
+        { bass: 87.31, notes: [174.61, 220.0, 261.63, 329.63, 392.0], melody: [523.25, 659.25] },
+        { bass: 130.81, notes: [196.0, 246.94, 329.63, 392.0], melody: [587.33, 493.88] },
+        { bass: 82.41, notes: [164.81, 246.94, 293.66, 392.0], melody: [493.88, 440.0] }
+      ];
+
+      function init() {
+        if (ctx) return true;
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return false;
+        ctx = new Ctor();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = volume;
+        masterGain.connect(ctx.destination);
+
+        // Warm velvet low-pass filter on ambient bus
+        musicFilter = ctx.createBiquadFilter();
+        musicFilter.type = 'lowpass';
+        musicFilter.frequency.value = 620;
+        musicFilter.Q.value = 0.7;
+
+        musicGain = ctx.createGain();
+        musicGain.gain.value = 0.0001;
+        musicFilter.connect(musicGain);
+        musicGain.connect(masterGain);
+
+        sfxGain = ctx.createGain();
+        sfxGain.gain.value = 0.7;
+        sfxGain.connect(masterGain);
+
+        startOceanBreeze();
+        return true;
+      }
+
+      function startOceanBreeze() {
+        // Subtle warm filtered pink-ish noise (evokes dusk ocean & analog tape)
+        const bufferSize = ctx.sampleRate * 3;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2) * 0.14;
+        }
+
+        noiseNode = ctx.createBufferSource();
+        noiseNode.buffer = buffer;
+        noiseNode.loop = true;
+
+        const breezeFilter = ctx.createBiquadFilter();
+        breezeFilter.type = 'bandpass';
+        breezeFilter.frequency.value = 340;
+        breezeFilter.Q.value = 0.6;
+
+        const breezeGain = ctx.createGain();
+        breezeGain.gain.value = 0.08;
+
+        // Slow ocean swell LFO
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = 0.11;
+        lfoGain.gain.value = 0.035;
+        lfo.connect(lfoGain);
+        lfoGain.connect(breezeGain.gain);
+        lfo.start();
+
+        noiseNode.connect(breezeFilter);
+        breezeFilter.connect(breezeGain);
+        breezeGain.connect(musicFilter);
+        noiseNode.start();
+      }
+
+      function scheduleChord() {
+        if (!ctx || !isPlaying) return;
+        const now = ctx.currentTime;
+        const ch = CHORDS[chordStep % CHORDS.length];
+        chordStep += 1;
+
+        // Deep warm sub-bass
+        const bassOsc = ctx.createOscillator();
+        const bassGain = ctx.createGain();
+        bassOsc.type = 'sine';
+        bassOsc.frequency.setValueAtTime(ch.bass, now);
+        bassGain.gain.setValueAtTime(0.0001, now);
+        bassGain.gain.linearRampToValueAtTime(0.16, now + 1.6);
+        bassGain.gain.linearRampToValueAtTime(0.11, now + 5.2);
+        bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 6.9);
+        bassOsc.connect(bassGain);
+        bassGain.connect(musicFilter);
+        bassOsc.start(now);
+        bassOsc.stop(now + 7.0);
+
+        // Detuned analog sunset pad voices
+        ch.notes.forEach((freq, i) => {
+          [-4, 4].forEach((detuneCents) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.detune.setValueAtTime(detuneCents, now);
+            const peak = 0.042 / ch.notes.length;
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(peak, now + 2.0 + i * 0.15);
+            g.gain.linearRampToValueAtTime(peak * 0.72, now + 5.3);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 7.2);
+            osc.connect(g);
+            g.connect(musicFilter);
+            osc.start(now);
+            osc.stop(now + 7.3);
+          });
+        });
+
+        // Soft Rhodes-like twilight pluck notes
+        ch.melody.forEach((freq, idx) => {
+          const t = now + 1.5 + idx * 2.4;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.032, t + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 2.1);
+          osc.connect(g);
+          g.connect(musicFilter);
+          osc.start(t);
+          osc.stop(t + 2.2);
+        });
+      }
+
+      function startMusic() {
+        if (!init()) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        if (isPlaying) return;
+        isPlaying = true;
+        userMuted = false;
+
+        const now = ctx.currentTime;
+        musicGain.gain.cancelScheduledValues(now);
+        musicGain.gain.setValueAtTime(Math.max(0.0001, musicGain.gain.value), now);
+        musicGain.gain.linearRampToValueAtTime(0.75, now + 2.2);
+
+        scheduleChord();
+        chordTimer = setInterval(scheduleChord, 6200);
+        syncAudioUI();
+      }
+
+      function stopMusic(byUser = true) {
+        if (byUser) userMuted = true;
+        isPlaying = false;
+        if (chordTimer) {
+          clearInterval(chordTimer);
+          chordTimer = null;
+        }
+        if (ctx && musicGain) {
+          const now = ctx.currentTime;
+          musicGain.gain.cancelScheduledValues(now);
+          musicGain.gain.setValueAtTime(Math.max(0.0001, musicGain.gain.value), now);
+          musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.6);
+        }
+        syncAudioUI();
+      }
+
+      function toggle() {
+        if (isPlaying) stopMusic(true);
+        else startMusic();
+      }
+
+      function autoStartOnGesture() {
+        if (!userMuted && !isPlaying) startMusic();
+      }
+
+      function setVolume(v) {
+        volume = Math.max(0, Math.min(1, v));
+        if (ctx && masterGain) {
+          masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.08);
+        }
+      }
+
+      // Rockstar muted menu click (deep soft thud, never shrill)
+      function sfxClick() {
+        if (userMuted || volume <= 0.001) return;
+        if (!init()) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(68, now + 0.045);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      // Lush warm GTA Mission Passed chord
+      function sfxPassed() {
+        if (userMuted || volume <= 0.001) return;
+        if (!init()) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        const now = ctx.currentTime;
+        const notes = [293.66, 369.99, 440.0, 554.37, 659.25];
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now);
+        filter.connect(sfxGain);
+
+        notes.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.045);
+          g.gain.setValueAtTime(0.0001, now + i * 0.045);
+          g.gain.linearRampToValueAtTime(0.085, now + i * 0.045 + 0.09);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 1.35);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(now + i * 0.045);
+          osc.stop(now + i * 0.045 + 1.4);
+        });
+      }
+
+      // Authentic GTA WASTED deep sub-drop + muffled music ducking
+      function sfxWasted() {
+        if (userMuted || volume <= 0.001) return;
+        if (!init()) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(96, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.68);
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.88);
+
+        // Temporarily muffle ambient filter like slow-mo WASTED
+        if (musicFilter) {
+          musicFilter.frequency.cancelScheduledValues(now);
+          musicFilter.frequency.setValueAtTime(170, now);
+          musicFilter.frequency.exponentialRampToValueAtTime(620, now + 1.5);
+        }
+      }
+
+      function syncAudioUI() {
+        const eq = document.getElementById('audioEq');
+        const label = document.getElementById('audioBtnLabel');
+        if (eq) eq.classList.toggle('playing', isPlaying);
+        if (label) label.textContent = isPlaying ? 'DUSK FM: ON' : 'DUSK FM: OFF';
+      }
+
+      return { toggle, autoStartOnGesture, setVolume, sfxClick, sfxPassed, sfxWasted };
+    })();
+
+    /* =========================================================================
+       2. ATMOSPHERIC DUSK PARTICLES & MOUSE PARALLAX
+       ========================================================================= */
+    (function initAtmosphere() {
+      const canvas = document.getElementById('atmosphereCanvas');
+      const ctx = canvas.getContext('2d');
+      let motes = [];
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(300, rect.width);
+        canvas.height = Math.max(200, rect.height);
+        motes = Array.from({ length: 24 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 0.9 + Math.random() * 1.9,
+          vx: 0.12 + Math.random() * 0.22,
+          vy: -0.08 - Math.random() * 0.16,
+          a: 0.12 + Math.random() * 0.28,
+          warm: Math.random() > 0.3
+        }));
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of motes) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x > canvas.width + 8) p.x = -8;
+          if (p.y < -8) p.y = canvas.height + 8;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.warm
+            ? `rgba(244, 178, 102, ${p.a})`
+            : `rgba(46, 196, 182, ${p.a * 0.7})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      loop();
+
+      // Subtle Rockstar mouse parallax on hero stage
+      const stage = document.getElementById('cinematicStage');
+      const stageBg = document.getElementById('stageBg');
+      stage.addEventListener('mousemove', (e) => {
+        const r = stage.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        stageBg.style.transform = `scale(1.06) translate3d(${-nx * 14}px, ${-ny * 8}px, 0)`;
+      });
+      stage.addEventListener('mouseleave', () => {
+        stageBg.style.transform = 'scale(1.04) translate3d(0, 0, 0)';
+      });
+    })();
+
+    /* =========================================================================
+       3. CHARACTER DIALOGUE ENGINE (LUCIA & JASON)
+       ========================================================================= */
+    const LUCIA_BARKS = [
+      'Анонимка в мессенджер — это не повод для ВУД. Ч. 5 ст. 168 УПК РБ спасает от поспешных постановлений.',
+      'Если в постановлении забыли указать статью УК или не отправили копию прокурору за 24 часа — документ сыпется.',
+      'По ст. 167 УПК РБ достаточно 10 суток безрезультатных ОРМ по пропавшему — и уже есть основание к ВУД.',
+      'Сначала проверь, нет ли обстоятельств из ст. 29 УПК РБ. Иначе тратишь время впустую.'
+    ];
+    const JASON_BARKS = [
+      'До возбуждения дела копы могут осмотреть место происшествия, но обыск в моём номере мотеля — чистый беспредел по ч. 2 ст. 173.',
+      'Если меня уже признали подозреваемым — кричать «явка с повинной» поздно. Читай ст. 169 УПК РБ.',
+      'Разбой — публичное обвинение. Даже если хозяин бара передумал, «забрать заявление» тут не сработает.',
+      'В УПК РБ целых четыре решения по ст. 174, а не три. Не забудь про прекращение проверки по частному обвинению.'
+    ];
+    let barkIdx = 0;
+    let typeTimer = null;
+
+    function setDialogue(speaker, text, locationText) {
+      const cardL = document.getElementById('cardLucia');
+      const cardJ = document.getElementById('cardJason');
+      const tagL = document.getElementById('luciaSpeakTag');
+      const tagJ = document.getElementById('jasonSpeakTag');
+      const subSpeaker = document.getElementById('subSpeaker');
+      const subText = document.getElementById('subText');
+      const locEl = document.getElementById('stageLocation');
+
+      if (locationText && locEl) locEl.textContent = locationText;
+
+      const isLucia = speaker === 'lucia';
+      cardL.classList.toggle('speaking', isLucia);
+      cardL.classList.toggle('dimmed', !isLucia);
+      cardJ.classList.toggle('speaking', !isLucia);
+      cardJ.classList.toggle('dimmed', isLucia);
+
+      tagL.classList.toggle('hidden', !isLucia);
+      tagJ.classList.toggle('hidden', isLucia);
+
+      subSpeaker.textContent = isLucia ? 'ЛЮСИЯ' : 'ДЖЕЙСОН';
+      subSpeaker.style.background = isLucia ? 'rgba(255,107,74,0.18)' : 'rgba(46,196,182,0.18)';
+      subSpeaker.style.color = isLucia ? 'var(--vi-amber)' : 'var(--vi-teal)';
+      subSpeaker.style.borderColor = isLucia ? 'rgba(255,107,74,0.45)' : 'rgba(46,196,182,0.45)';
+
+      // Smooth subtle typewriter reveal
+      if (typeTimer) clearInterval(typeTimer);
+      subText.textContent = '';
+      let pos = 0;
+      typeTimer = setInterval(() => {
+        pos += 3;
+        subText.textContent = text.slice(0, pos);
+        if (pos >= text.length) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }, 14);
+    }
+
+    function setStageMood(mood) {
+      const st = document.getElementById('cinematicStage');
+      st.classList.remove('wasted-fx', 'passed-fx');
+      if (mood === 'wasted') st.classList.add('wasted-fx');
+      if (mood === 'passed') st.classList.add('passed-fx');
+    }
+
+    /* =========================================================================
+       4. 10 MISSIONS — 100% УПК РЕСПУБЛИКИ БЕЛАРУСЬ
+       ========================================================================= */
+    const MISSIONS = [
+      {
+        id: 'm1',
+        num: '01',
+        article: 'Ч. 5 СТ. 168, СТ. 166–167',
+        shortTitle: 'Анонимка в директ',
+        title: 'Анонимный слив про ломбард',
+        location: 'ОУШЕН-ДРАЙВ • ДЕЖУРНАЯ ЧАСТЬ',
+        type: 'single',
+        rp: 150,
+        introSpeaker: 'lucia',
+        introLine: 'Кто-то слил в директ полиции анонимку без имени про наш ночной заход в ломбард. Лейтенант уже тянется к бланку постановления. Остановишь его?',
+        passSpeaker: 'lucia',
+        passLine: 'Точно. Анонимное сообщение — не повод для ВУД. Сначала проверка, потом разговор.',
+        failSpeaker: 'jason',
+        failLine: 'Лейтенант сработал вслепую — прокурор разнесёт такое постановление на первой же минуте.',
+        story:
+          'В официальный аккаунт дежурной части приходит сообщение от пустого профиля <strong>ViceWatcher_999</strong> (без ФИО, адреса и телефона): <em>«Джейсон и Люсия сегодня в полночь грабят ломбард на Оушен-Драйв, в багажнике оружие»</em>. Дежурный собирается немедленно вынести постановление о ВУД, указав поводом «заявление гражданина».',
+        task: 'Какое процессуальное действие соответствует УПК Республики Беларусь?',
+        options: [
+          { id: 'a', text: 'Возбудить уголовное дело немедленно, указав поводом заявление гражданина (п. 1 ст. 166 УПК РБ), поскольку речь идёт о тяжком преступлении.' },
+          { id: 'b', text: 'Отказать в возбуждении на месте: анонимное заявление не может служить поводом к ВУД (ч. 5 ст. 168 УПК РБ), да и данных о признаках преступления нет. Информацию нужно проверить (в т.ч. оперативно), а при подтверждении поводом станет непосредственное обнаружение (п. 5 ст. 166 УПК РБ).' },
+          { id: 'c', text: 'Удалить сообщение без проверки: по закону анонимные сообщения запрещено даже проверять.' },
+          { id: 'd', text: 'Возбудить дело прямо сейчас, но в шапке постановления указать поводом «сообщение в СМИ» (п. 4 ст. 166 УПК РБ).' }
+        ],
+        correctId: 'b',
+        explain:
+          'Согласно <strong>ч. 5 ст. 168 УПК РБ</strong> анонимные заявления <strong>не могут служить поводом</strong> к возбуждению уголовного дела. Кроме того, по <strong>п. 1 ст. 167 УПК РБ</strong> необходимы достаточные данные, указывающие на признаки преступления. Информация подлежит проверке (в том числе посредством ОРМ), и при её подтверждении поводом выступит <strong>непосредственное обнаружение</strong> (<strong>п. 5 ст. 166 УПК РБ</strong>).'
+      },
+      {
+        id: 'm2',
+        num: '02',
+        article: 'СТ. 168, 172 УПК РБ',
+        shortTitle: 'Приём и защита заявителя',
+        title: '«Чужой район» и свидетель под угрозой',
+        location: 'ПОРТ ЛЕОНИДЫ • ПРИЁМНАЯ',
+        type: 'dual',
+        rp: 180,
+        introSpeaker: 'jason',
+        introLine: 'К ним пришёл очевидец из другого района. Мало того — он боится мести и просит не вписывать в заявление его имя. Проверим, знаешь ли ты ч. 6 ст. 168.',
+        passSpeaker: 'jason',
+        passLine: 'Чётко. «Футболить» заявителя нельзя, а при угрозе жизни анкетные данные реально скрыть без статуса анонимки.',
+        failSpeaker: 'lucia',
+        failLine: 'Вот тут многие и проваливаются — путают меры безопасности заявителя с обычной анонимкой.',
+        story:
+          'В дежурную часть обращается очевидец вооружённого грабежа. Реши оба процессуальных вопроса строго по <strong>ст. 168 и 172 УПК РБ</strong>:',
+        task: 'Выбери верное решение для каждой из двух ситуаций:',
+        cases: [
+          {
+            id: 'c1',
+            badge: 'ЭПИЗОД А • УСТНОЕ ЗАЯВЛЕНИЕ НЕ ПО РАЙОНУ',
+            text: 'Преступление совершено в другом районе города. Очевидец хочет сделать устное заявление прямо здесь.',
+            options: [
+              { id: 'o1', label: 'Принять устное заявление в протокол (подписывают заявитель и должностное лицо), предупредить об ответственности за заведомо ложный донос (ст. 400 УК РБ), зарегистрировать (ст. 172) и передать по подследственности.' },
+              { id: 'o2', label: 'Отказать в приёме и направить гражданина в отдел по месту совершения преступления.' }
+            ],
+            correctId: 'o1'
+          },
+          {
+            id: 'c2',
+            badge: 'ЭПИЗОД Б • РЕАЛЬНАЯ УГРОЗА ЖИЗНИ ЗАЯВИТЕЛЯ',
+            text: 'Заявитель опасается расправы со стороны банды и просит не указывать его анкетные данные и не ставить подпись в заявлении.',
+            options: [
+              { id: 'o1', label: 'Это автоматически делает заявление анонимным — принять его как повод к ВУД нельзя.' },
+              { id: 'o2', label: 'Допустимо! По ч. 6 ст. 168 УПК РБ в целях обеспечения безопасности анкетные данные могут не указываться и подпись не ставится — при этом поводом к ВУД оно остаётся.' }
+            ],
+            correctId: 'o2'
+          }
+        ],
+        explain:
+          'По <strong>ст. 172 УПК РБ</strong> орган уголовного преследования обязан принять и зарегистрировать любое заявление (устное заносится в протокол с предупреждением по <strong>ст. 400 УК РБ</strong> — ст. 168 УПК РБ), и лишь затем передать по подследственности. А по <strong>ч. 6 ст. 168 УПК РБ</strong> в целях обеспечения безопасности заявителя его анкетные данные и подпись могут не указываться — это особая мера защиты, а не анонимка.'
+      },
+      {
+        id: 'm3',
+        num: '03',
+        article: 'Ч. 2 СТ. 173 УПК РБ',
+        shortTitle: 'Действия до ВУД',
+        title: 'Проверка до старта: что разрешено до ВУД?',
+        location: 'ЗАКУСОЧНАЯ UNCLE JACK’S • МОТЕЛЬ',
+        type: 'checklist',
+        rp: 200,
+        introSpeaker: 'jason',
+        introLine: 'Дело ещё НЕ возбуждено, идут первые сутки проверки. Если они сейчас вломятся ко мне в мотель с обыском — всё их дело развалится.',
+        passSpeaker: 'lucia',
+        passLine: 'Безупречный сканер. Даже про личный обыск при задержании и осмотр компьютерной информации не забыл.',
+        failSpeaker: 'jason',
+        failLine: 'Попался на классическом подвохе ч. 2 ст. 173 УПК РБ. Обыск жилища и очная ставка — строго после ВУД!',
+        story:
+          'На месте налёта найдены бандана Люсии, гильзы и смартфон сообщника. <strong>Постановление о ВУД ещё не вынесено.</strong>',
+        task: 'Отметь ВСЕ действия, которые ЗАКОННО провести до возбуждения уголовного дела по ч. 2 ст. 173 УПК РБ:',
+        items: [
+          { id: 'i1', label: 'Осмотр места происшествия в закусочной', hint: 'Фиксация следов и гильз на месте налёта', allowed: true },
+          { id: 'i2', label: 'Получение письменных объяснений от кассира', hint: 'Без оформления протокола допроса', allowed: true },
+          { id: 'i3', label: 'Обыск в номере мотеля Джейсона (жилище)', hint: 'Поиск похищенной кассы в жилой комнате', allowed: false },
+          { id: 'i4', label: 'Осмотр компьютерной информации на изъятом смартфоне', hint: 'Проверка переписки и геолокации', allowed: true },
+          { id: 'i5', label: 'Очная ставка между кассиром и свидетелем-байкером', hint: 'Устранение противоречий в показаниях', allowed: false },
+          { id: 'i6', label: 'Задержание подозреваемого и личный обыск при задержании', hint: 'Соучастника поймали по горячим следам', allowed: true }
+        ],
+        explain:
+          'Согласно <strong>ч. 2 ст. 173 УПК РБ</strong> до возбуждения уголовного дела разрешены: <strong>объяснения</strong>, <strong>осмотр места происшествия</strong>, нежилого помещения, <strong>компьютерной информации</strong>, экспертизы, освидетельствование, а также <strong>задержание и личный обыск при задержании</strong>. <strong>Обыск жилища</strong> и <strong>очная ставка</strong> (как и допрос) до ВУД запрещены.'
+      },
+      {
+        id: 'm4',
+        num: '04',
+        article: 'СТ. 169 УПК РБ',
+        shortTitle: 'Явка на мосту',
+        title: 'Явка с повинной под дулом тазера',
+        location: 'МОСТ СТАРФИШ-АЙЛЕНД • ДОПРОСНАЯ',
+        type: 'dual',
+        rp: 200,
+        introSpeaker: 'jason',
+        introLine: 'Шесть патрульных зажали меня на мосту. Я крикнул про явку с повинной, а в отделе выложил ещё и про сгоревшую яхту. Что из этого реально явка?',
+        passSpeaker: 'jason',
+        passLine: 'Верно. По фуре я уже подозреваемый, а вот с яхтой всё чисто — да ещё и с предупреждением по ч. 2 ст. 169, если назвал напарника.',
+        failSpeaker: 'lucia',
+        failLine: 'Джейсон пытался схитрить — а ты не проверил момент объявления постановления по ч. 1 ст. 169 УПК РБ.',
+        story:
+          'Джейсону уже объявили постановление о признании подозреваемым по делу об угоне фуры. Оцени оба его заявления по <strong>ст. 169 УПК РБ</strong>:',
+        task: 'Определи юридический статус каждого заявления:',
+        cases: [
+          {
+            id: 'e1',
+            badge: 'ЭПИЗОД 1 • УГОН ФУРЫ (УЖЕ ОБЪЯВЛЕН ПОДОЗРЕВАЕМЫМ)',
+            text: 'Стоя на мосту после объявления постановления о признании подозреваемым, Джейсон заявляет: «Это я угнал фуру, оформляйте явку с повинной!»',
+            options: [
+              { id: 'yes', label: 'Это явка с повинной (ст. 169 УПК РБ)' },
+              { id: 'no', label: 'НЕ явка с повинной — лицу уже объявлено постановление о признании подозреваемым (ч. 1 ст. 169 УПК РБ)' }
+            ],
+            correctId: 'no'
+          },
+          {
+            id: 'e2',
+            badge: 'ЭПИЗОД 2 • НЕИЗВЕСТНЫЙ ПОДЖОГ ЯХТЫ С СООБЩНИКОМ',
+            text: 'В отделе Джейсон добровольно рассказывает о поджоге яхты в порту, о котором органы не знали, и называет имя сообщника.',
+            options: [
+              { id: 'yes', label: 'Явка с повинной; при сообщении о соучастниках лицо предупреждается об ответственности за заведомо ложный донос (ч. 2 ст. 169 УПК РБ)' },
+              { id: 'no', label: 'Явка с повинной, но предупреждать о ложном доносе запрещено законом' }
+            ],
+            correctId: 'yes'
+          }
+        ],
+        explain:
+          'По <strong>ч. 1 ст. 169 УПК РБ</strong> явкой с повинной признаётся добровольное сообщение о преступлении, когда лицу <strong>ещё не объявлено</strong> постановление о ВУД в отношении его, о признании подозреваемым, применении меры пресечения или привлечении в качестве обвиняемого. По <strong>ч. 2 ст. 169 УПК РБ</strong>, если явившийся с повинной сообщает о совершении преступления совместно с другими лицами, он предупреждается об ответственности за заведомо ложный донос.'
+      },
+      {
+        id: 'm5',
+        num: '05',
+        article: 'Ч. 1 СТ. 29 УПК РБ',
+        shortTitle: 'Отказ по ст. 29',
+        title: 'Спорткар-призрак и школьник на мопеде',
+        location: 'КЛУБ NEON PALMS • ВАЙС-БИЧ',
+        type: 'dual',
+        rp: 200,
+        introSpeaker: 'lucia',
+        introLine: 'Два отказных материала за одно утро. Формулировки в п. 1 и п. 2 ч. 1 ст. 29 УПК РБ звучат похоже, но на экзамене за их путаницу сразу ставят минус.',
+        passSpeaker: 'lucia',
+        passLine: 'Точно по букве УПК РБ: отсутствие общественно опасного деяния против отсутствия состава преступления.',
+        failSpeaker: 'jason',
+        failLine: 'Перепутал пункты ст. 29 УПК РБ. В первом случае самого угона вообще не было, во втором — не хватило возраста субъекта.',
+        story:
+          'По обоим материалам проверки нужно вынести постановление об отказе в ВУД со ссылкой на точный пункт <strong>ч. 1 ст. 29 УПК РБ</strong>:',
+        task: 'Подбери точное основание отказа для каждого дела:',
+        cases: [
+          {
+            id: 'c1',
+            badge: 'ДЕЛО А • СПОРТКАР CHEETAH CLASSIC',
+            text: 'Владелец заявил об угоне от клуба. Камеры показали: машину никто не трогал — хозяин сам, перебрав коктейлей, бросил её на соседней улице и забыл.',
+            options: [
+              { id: 'p1', label: 'п. 1 ч. 1 ст. 29 УПК РБ — за отсутствием общественно опасного деяния, предусмотренного уголовным законом' },
+              { id: 'p2', label: 'п. 2 ч. 1 ст. 29 УПК РБ — за отсутствием в деянии состава преступления' },
+              { id: 'p6', label: 'п. 6 ч. 1 ст. 29 УПК РБ — за отсутствием заявления пострадавшего' }
+            ],
+            correctId: 'p1'
+          },
+          {
+            id: 'c2',
+            badge: 'ДЕЛО Б • 12-ЛЕТНИЙ НА МОПЕДЕ',
+            text: '12-летний подросток завёл чужой мопед во дворе, проехал 15 метров и врезался в пальму, где его сразу задержали.',
+            options: [
+              { id: 'p1', label: 'п. 1 ч. 1 ст. 29 УПК РБ — за отсутствием общественно опасного деяния, предусмотренного уголовным законом' },
+              { id: 'p2', label: 'п. 2 ч. 1 ст. 29 УПК РБ — за отсутствием в деянии состава преступления (не достигнут возраст уголовной ответственности)' },
+              { id: 'p3', label: 'п. 3 ч. 1 ст. 29 УПК РБ — за истечением сроков давности' }
+            ],
+            correctId: 'p2'
+          }
+        ],
+        explain:
+          'В Деле А самого деяния вообще не происходило — отказ по <strong>п. 1 ч. 1 ст. 29 УПК РБ</strong> (<em>отсутствие общественно опасного деяния, предусмотренного уголовным законом</em>). В Деле Б деяние совершено, но отсутствует обязательный признак субъекта (возраст) — отказ по <strong>п. 2 ч. 1 ст. 29 УПК РБ</strong> (<em>отсутствие в деянии состава преступления</em>).'
+      },
+      {
+        id: 'm6',
+        num: '06',
+        article: 'П. 2 СТ. 167, Ч. 3 СТ. 173',
+        shortTitle: 'Пропавший диджей',
+        title: 'Исчезнувший диджей и шкала сроков',
+        location: 'КЛУБ MALIBU • ПРОКУРАТУРА',
+        type: 'dual',
+        rp: 220,
+        introSpeaker: 'lucia',
+        introLine: 'После ссоры с картелем исчез диджей из Malibu. Сколько суток ждут по п. 2 ст. 167 УПК РБ — и как далеко прокурор может продлить проверку?',
+        passSpeaker: 'lucia',
+        passLine: '10 суток по исчезновению и цепочка 3 → 10 дней → 1 мес → 3 мес. Ты держишь тайминг идеально.',
+        failSpeaker: 'jason',
+        failLine: 'Со сроками шутки плохи — пропустишь предел по ч. 3 ст. 173 и проверка вылетает за рамки закона.',
+        story:
+          'Сестра подала заявление о безвестном исчезновении диджея. Параллельно назначена сложная проверка финансово-хозяйственной деятельности клуба.',
+        task: 'Ответь на оба вопроса по срокам УПК РБ:',
+        cases: [
+          {
+            id: 't1',
+            badge: 'ВОПРОС 1 • ИСЧЕЗНОВЕНИЕ ЛИЦА (П. 2 СТ. 167 УПК РБ)',
+            text: 'Через сколько суток безрезультатных ОРМ с момента подачи заявления само исчезновение лица становится самостоятельным основанием к ВУД?',
+            options: [
+              { id: 'd3', label: 'Через 3 суток' },
+              { id: 'd10', label: 'Через 10 суток (п. 2 ст. 167 УПК РБ)' },
+              { id: 'd30', label: 'Через 1 месяц' }
+            ],
+            correctId: 'd10'
+          },
+          {
+            id: 't2',
+            badge: 'ВОПРОС 2 • ПРОДЛЕНИЕ ПРОВЕРКИ (Ч. 3 СТ. 173 УПК РБ)',
+            text: 'Базовый срок — до 3 суток (при проверке — до 10 суток). До какого предела срок вправе продлить прокурор, а затем вышестоящий прокурор?',
+            options: [
+              { id: 's1', label: 'Прокурор — до 1 месяца, вышестоящий прокурор — до 3 месяцев' },
+              { id: 's2', label: 'Прокурор — до 20 суток, вышестоящий прокурор — до 2 месяцев' },
+              { id: 's3', label: 'Сверх 10 суток проверка по УПК РБ не продлевается' }
+            ],
+            correctId: 's1'
+          }
+        ],
+        explain:
+          'По <strong>п. 2 ст. 167 УПК РБ</strong> исчезновение лица является самостоятельным основанием к ВУД, если в течение <strong>10 суток</strong> с момента подачи заявления ОРМ не установили его местонахождение. По <strong>ч. 3 ст. 173 УПК РБ</strong> сроки: <strong>до 3 суток → до 10 суток → прокурором до 1 месяца → вышестоящим прокурором до 3 месяцев</strong>.'
+      },
+      {
+        id: 'm7',
+        num: '07',
+        article: 'СТ. 166, 170–171 УПК РБ',
+        shortTitle: 'Госпиталь и СМИ',
+        title: 'Ночная скорая и телесюжет из порта',
+        location: 'ГОСПИТАЛЬ ВАЙС-БИЧ • СТУДИЯ NEWS 6',
+        type: 'dual',
+        rp: 200,
+        introSpeaker: 'jason',
+        introLine: 'Пострадавший в больнице молчит и заявление не пишет. Но врач уже отправил бумагу, а местное ТВ крутит сюжет с камер. Хватит ли этого для старта дела?',
+        passSpeaker: 'jason',
+        passLine: 'Да, оба источника — самостоятельные поводы по ст. 166, 170 и 171 УПК РБ. От камер не спрячешься.',
+        failSpeaker: 'lucia',
+        failLine: 'Ты недооценил ст. 170 и 171 УПК РБ — письменное сообщение должностного лица и сюжет в СМИ запускают проверку без заявления жертвы.',
+        story:
+          'За ночь в орган уголовного преследования поступили два нестандартных сигнала без личного заявления потерпевших:',
+        task: 'Оцени каждый повод согласно ст. 166, 170 и 171 УПК РБ:',
+        cases: [
+          {
+            id: 'h1',
+            badge: 'СИГНАЛ 1 • СООБЩЕНИЕ ГЛАВВРАЧА ГОСПИТАЛЯ',
+            text: 'Главврач больницы направил письменное сообщение с выпиской о пациенте, доставленном с ножевым ранением криминального характера (тяжкое телесное). Сам раненый заявление не писал.',
+            options: [
+              { id: 'ok', label: 'Полноценный повод — сообщение должностного лица организации (п. 3 ст. 166, ст. 170 УПК РБ); подаётся в письменной форме с приложением материалов.' },
+              { id: 'no', label: 'Не может быть поводом без письменного заявления самого пострадавшего.' }
+            ],
+            correctId: 'ok'
+          },
+          {
+            id: 'h2',
+            badge: 'СИГНАЛ 2 • РАССЛЕДОВАНИЕ НА ТЕЛЕКАНАЛЕ',
+            text: 'Телеканал показал сюжет о хищении груза в порту со ссылкой на видеозаписи. Как действовать органу уголовного преследования?',
+            options: [
+              { id: 'ok', label: 'Сообщение в СМИ — повод к ВУД (п. 4 ст. 166, ст. 171 УПК РБ); орган вправе истребовать у редакции / журналиста имеющиеся подтверждающие материалы.' },
+              { id: 'no', label: 'Сюжет в СМИ поводом не является, пока редакция не подаст официальное заявление как гражданин.' }
+            ],
+            correctId: 'ok'
+          }
+        ],
+        explain:
+          'И сообщение должностных лиц госорганов/организаций (<strong>п. 3 ст. 166, ст. 170 УПК РБ</strong> — в письменной форме с приложением документов), и сообщение в СМИ (<strong>п. 4 ст. 166, ст. 171 УПК РБ</strong> — с правом истребовать материалы у редакции/журналиста) являются самостоятельными поводами к ВУД.'
+      },
+      {
+        id: 'm8',
+        num: '08',
+        article: 'СТ. 178–179 УПК РБ',
+        shortTitle: 'Отказ под сукном',
+        title: 'Незаконный отказ и надзор прокурора',
+        location: 'СЛЕДСТВЕННЫЙ ОТДЕЛ • КАБИНЕТ ПРОКУРОРА',
+        type: 'single',
+        rp: 220,
+        introSpeaker: 'lucia',
+        introLine: 'Следователь по-тихому вынес отказ в ВУД и даже не прислал копию заявителю. Что грозит такому решению, если бумага дойдёт до прокурора?',
+        passSpeaker: 'lucia',
+        passLine: 'Точно в цель. По ст. 179 УПК РБ прокурор может не просто отменить отказ, но и сам сразу возбудить дело.',
+        failSpeaker: 'jason',
+        failLine: 'Запомни полномочия прокурора в Беларуси: по ст. 179 УПК РБ он сам вправе возбудить уголовное дело после отмены отказа.',
+        story:
+          'Следователь вынес немотивированное постановление об отказе в ВУД, положил его в архив и не направил копию заявителю. Заявитель узнал об этом случайно и подал жалобу.',
+        task: 'Какие нарушения допущены и каковы полномочия прокурора по ст. 178 и 179 УПК РБ?',
+        options: [
+          { id: 'a', text: 'Нарушений нет: копия отказа выдаётся только по платному запросу, а прокурор не вправе отменять решения следователя.' },
+          { id: 'b', text: 'Нарушена ст. 178 УПК РБ (заявителю обязаны направить копию, разъяснить право знакомиться с материалами и порядок обжалования начальнику следственного подразделения, прокурору или в суд). По ст. 179 УПК РБ прокурор вправе отменить незаконный отказ и САМ возбудить уголовное дело либо направить материалы на доппроверку.' },
+          { id: 'c', text: 'Отказ можно обжаловать только в суд; прокурор вправе лишь вынести дисциплинарное замечание, не отменяя постановление.' },
+          { id: 'd', text: 'Прокурор может отменить отказ, но сам возбудить уголовное дело по УПК РБ не имеет права.' }
+        ],
+        correctId: 'b',
+        explain:
+          'По <strong>ст. 178 УПК РБ</strong> заявителю обязательно направляется уведомление с копией постановления об отказе, разъяснением права знакомиться с материалами проверки и обжаловать отказ начальнику следственного подразделения, прокурору или в суд. По <strong>ст. 179 УПК РБ</strong> прокурор вправе отменить незаконный отказ и <strong>сам возбудить уголовное дело</strong> либо направить материалы на дополнительную проверку.'
+      },
+      {
+        id: 'm9',
+        num: '09',
+        article: 'СТ. 26, П. 4 Ч. 1 СТ. 174',
+        shortTitle: 'Частное vs публичное',
+        title: 'Барная драка и вооружённый налёт',
+        location: 'БАР JACK OF HEARTS • НОЧНАЯ СМЕНА',
+        type: 'single',
+        rp: 230,
+        introSpeaker: 'jason',
+        introLine: 'Мы вынесли кассу бара, а хозяин на утро испугался и просит «забрать заявление». В том же баре племянник ударил беспомощного дядю. Разрули оба дела.',
+        passSpeaker: 'jason',
+        passLine: 'Мощно. По разбою «забрать заявление» нельзя, а по зависимому дедушке прокурор спокойно заходит через ч. 5 ст. 26 УПК РБ.',
+        failSpeaker: 'lucia',
+        failLine: 'Не спутай общее правило частного обвинения с исключением в ч. 5 ст. 26 УПК РБ!',
+        story:
+          'За одну ночь в баре произошли два инцидента:<br>' +
+          '<strong>1) Ст. 153 УК РБ (частное обвинение):</strong> Племянник причинил лёгкое телесное повреждение парализованному дяде, полностью от него зависящему. Дядя боится подавать заявление.<br>' +
+          '<strong>2) Разбой (публичное обвинение):</strong> Люсия и Джейсон с оружием вынесли выручку бара. Утром испуганный владелец просит «забрать заявление».',
+        task: 'Выбери юридически точное решение по ст. 26 УПК РБ:',
+        options: [
+          { id: 'a', text: 'По обоим делам отказать: по 1-му нет заявления, по 2-му владелец отказался от претензий.' },
+          { id: 'b', text: 'По 1-му прокурор ВПРАВЕ возбудить дело и без заявления (ч. 5 ст. 26 УПК РБ — лицо в зависимом/беспомощном состоянии, и дело не прекращается за примирением на предварительном следствии). По 2-му (разбой — публичное обвинение) дело обязаны возбудить независимо от воли владельца.' },
+          { id: 'c', text: 'По 1-му прекратить проверку и разъяснить дяде право идти в суд по п. 4 ч. 1 ст. 174 УПК (прокурор вмешиваться не вправе). По 2-му — возбудить дело.' },
+          { id: 'd', text: 'По 1-му прокурор возбуждает дело, но обязан прекратить его сразу же, как племянник извинится перед дядей.' }
+        ],
+        correctId: 'b',
+        explain:
+          'По общему правилу дела частного обвинения возбуждаются только по заявлению пострадавшего в суде (п. 4 ч. 1 ст. 174, ст. 426 УПК РБ). Однако по <strong>ч. 5 ст. 26 УПК РБ</strong> прокурор вправе возбудить такое дело и <strong>без заявления</strong>, если преступление совершено в отношении лица в зависимости или не способного самостоятельно защищать свои права (при этом оно не подлежит прекращению за примирением на предварительном следствии). Разбой — дело <strong>публичного обвинения</strong>: воля потерпевшего на «отзыв заявления» не препятствует ВУД.'
+      },
+      {
+        id: 'm10',
+        num: '10',
+        article: 'СТ. 175, Ч. 5 СТ. 168 УПК РБ',
+        shortTitle: 'Финал: аудит документа',
+        title: 'ФИНАЛ: Найди 3 ошибки в постановлении о ВУД',
+        location: 'ГЛАВНОЕ УПРАВЛЕНИЕ • ФИНАЛЬНАЯ ПРОВЕРКА',
+        type: 'audit',
+        rp: 300,
+        introSpeaker: 'lucia',
+        introLine: 'Финальный экзамен. Перед тобой готовое постановление о возбуждении уголовного дела. В шести строках спрятаны ровно ТРИ процессуальных бага. Вычисли все три.',
+        passSpeaker: 'lucia',
+        passLine: 'Все три ошибки найдены безошибочно. Это был высший пилотаж — Леонида в надёжных руках.',
+        failSpeaker: 'jason',
+        failLine: 'Почти, но хотя бы один баг в документе ускользнул. Перечитай ч. 2 ст. 175 и ч. 5 ст. 168 УПК РБ!',
+        story:
+          'Ты проверяешь проект <strong>Постановления о возбуждении уголовного дела</strong>, подготовленный неопытным стажёром. В документе 6 фрагментов: 3 законных и ровно <strong>3 с грубыми нарушениями УПК РБ</strong>.',
+        task: 'Кликни и отметь ВСЕ фрагменты постановления, содержащие процессуальные ошибки (3 из 6):',
+        items: [
+          {
+            id: 'd1',
+            label: '«17 декабря 2026 г., г. Вайс-Сити. Следователь следственного отдела, рассмотрев материалы проверки...»',
+            hint: 'Вводная часть: дата, место составления, должность и ФИО лица',
+            isBug: false
+          },
+          {
+            id: 'd2',
+            label: '«...признал анонимное сообщение из мессенджера без данных автора самостоятельным поводом к возбуждению дела...»',
+            hint: 'Указание повода в описательной части',
+            isBug: true
+          },
+          {
+            id: 'd3',
+            label: '«...установив достаточные данные, указывающие на признаки преступления, при отсутствии обстоятельств ст. 29 УПК РБ...»',
+            hint: 'Основание к возбуждению уголовного дела (ст. 167 УПК РБ)',
+            isBug: false
+          },
+          {
+            id: 'd4',
+            label: '«ПОСТАНОВИЛ: возбудить уголовное дело по факту ограбления (без указания конкретной статьи и части УК)...»',
+            hint: 'Резолютивная часть постановления',
+            isBug: true
+          },
+          {
+            id: 'd5',
+            label: '«Принять уголовное дело к своему производству и приступить к расследованию.»',
+            hint: 'Принятие дела к производству (ст. 175 УПК РБ)',
+            isBug: false
+          },
+          {
+            id: 'd6',
+            label: '«Копию постановления направить прокурору в течение 7 суток; заявителю о решении не сообщать в интересах тайны следствия.»',
+            hint: 'Направление копии и уведомление (ч. 2 ст. 175 УПК РБ)',
+            isBug: true
+          }
+        ],
+        explain:
+          'Три грубейших бага: <strong>1)</strong> Анонимное сообщение не может быть поводом к ВУД (<strong>ч. 5 ст. 168 УПК РБ</strong>). <strong>2)</strong> По <strong>ч. 2 ст. 175 УПК РБ</strong> в постановлении обязательно указывается <strong>статья уголовного закона</strong>, по признакам которой возбуждается дело. <strong>3)</strong> По <strong>ч. 2 ст. 175 УПК РБ</strong> копия постановления направляется прокурору <strong>в течение 24 часов</strong> (а не 7 суток!), а о принятом решении <strong>сообщается заявителю</strong>.'
+      }
+    ];
+
+    /* =========================================================================
+       5. 10-ROUND MINI-BLITZ — 100% УПК РЕСПУБЛИКИ БЕЛАРУСЬ
+       ========================================================================= */
+    const BLITZ_CARDS = [
+      {
+        tag: 'СТ. 167, 175 УПК РБ',
+        statement: 'Уголовное дело нельзя возбудить, если на момент проверки неизвестно, кто именно совершил преступление.',
+        isTrue: false,
+        speaker: 'lucia',
+        explain: 'ФЕЙК. Если есть достаточные данные о признаках преступления, дело возбуждается по факту его совершения (в отношении неустановленного лица).'
+      },
+      {
+        tag: 'СТ. 172, 174 УПК РБ',
+        statement: 'Если заявитель ошибся районом, дежурный вправе не принимать заявление и отправить гражданина в нужный отдел.',
+        isTrue: false,
+        speaker: 'jason',
+        explain: 'ФЕЙК. По ст. 172 УПК РБ обязаны принять и зарегистрировать любое заявление, а затем при необходимости передать по подследственности (п. 3 ч. 1 ст. 174).'
+      },
+      {
+        tag: 'П. 7 Ч. 1 СТ. 29 УПК РБ',
+        statement: 'Если лицо, совершившее преступление, умерло, в возбуждении дела отказывают всегда — без единого исключения.',
+        isTrue: false,
+        speaker: 'lucia',
+        explain: 'ФЕЙК. По п. 7 ч. 1 ст. 29 УПК РБ есть прямое исключение: когда производство необходимо для РЕАБИЛИТАЦИИ умершего.'
+      },
+      {
+        tag: 'Ч. 2 СТ. 173 УПК РБ',
+        statement: 'До возбуждения уголовного дела следователь вправе допросить очевидца с предупреждением об уголовной ответственности за отказ от показаний.',
+        isTrue: false,
+        speaker: 'jason',
+        explain: 'ФЕЙК. До ВУД допрос запрещён — согласно ч. 2 ст. 173 УПК РБ получают ОБЪЯСНЕНИЯ.'
+      },
+      {
+        tag: 'П. 4 СТ. 166, СТ. 171 УПК РБ',
+        statement: 'Сообщение о преступлении в СМИ является самостоятельным поводом к возбуждению уголовного дела.',
+        isTrue: true,
+        speaker: 'lucia',
+        explain: 'ПРАВДА. Пункт 4 статьи 166 и статья 171 УПК РБ прямо закрепляют сообщение в СМИ как самостоятельный повод к ВУД.'
+      },
+      {
+        tag: 'Ч. 2 СТ. 173 УПК РБ',
+        statement: 'По УПК Республики Беларусь до возбуждения уголовного дела разрешено производить осмотр компьютерной информации и личный обыск при задержании.',
+        isTrue: true,
+        speaker: 'jason',
+        explain: 'ПРАВДА. Оба этих действия прямо указаны в перечне ч. 2 ст. 173 УПК РБ (в отличие от обыска жилища, который до ВУД запрещён).'
+      },
+      {
+        tag: 'СТ. 179 УПК РБ',
+        statement: 'Признав отказ следователя в ВУД незаконным, прокурор может только отменить его, но сам возбудить уголовное дело не вправе.',
+        isTrue: false,
+        speaker: 'lucia',
+        explain: 'ФЕЙК. По ст. 179 УПК РБ прокурор вправе отменить незаконный отказ и САМ возбудить уголовное дело (либо направить материалы на доппроверку).'
+      },
+      {
+        tag: 'Ч. 1 СТ. 174 УПК РБ',
+        statement: 'По итогам рассмотрения заявления о преступлении ч. 1 ст. 174 УПК РБ предусматривает ровно четыре вида решений.',
+        isTrue: true,
+        speaker: 'jason',
+        explain: 'ПРАВДА. 1) о ВУД; 2) об отказе в ВУД; 3) о передаче по подследственности; 4) о прекращении проверки с разъяснением права возбудить дело частного обвинения в суде (ст. 426).'
+      },
+      {
+        tag: 'Ч. 2 СТ. 175 УПК РБ',
+        statement: 'Копия постановления о возбуждении уголовного дела должна быть направлена прокурору в течение 24 часов.',
+        isTrue: true,
+        speaker: 'lucia',
+        explain: 'ПРАВДА. Это императивное требование ч. 2 ст. 175 УПК РБ (и ст. 176 УПК РБ для дел частно-публичного обвинения).'
+      },
+      {
+        tag: 'Ч. 6 СТ. 168 УПК РБ',
+        statement: 'Если из-за реальной угрозы безопасности заявителя его анкетные данные и подпись не указаны в заявлении, оно всё равно считается анонимкой и не может быть поводом к ВУД.',
+        isTrue: false,
+        speaker: 'jason',
+        explain: 'ФЕЙК. Часть 6 статьи 168 УПК РБ специально допускает неуказание анкетных данных и подписи в целях обеспечения безопасности заявителя — это не анонимное заявление!'
+      }
+    ];
+
+    /* =========================================================================
+       6. APP STATE & RENDERERS
+       ========================================================================= */
+    const state = {
+      activeTab: 'missions',
+      missionIdx: 0,
+      missionResults: {},
+      missionSelections: {},
+
+      blitzIdx: 0,
+      blitzAnswered: false,
+      blitzScore: 0,
+      blitzStreak: 0,
+      blitzBestStreak: 0,
+      blitzHistory: [],
+      blitzTimed: false,
+      blitzTimeLeft: 15.0,
+      blitzInterval: null
+    };
+
+    const STAR_SVG = `<svg class="vi-star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.92 6.08 6.68.92-4.86 4.68 1.18 6.64L12 17.34l-5.92 3.18 1.18-6.64-4.86-4.68 6.68-.92L12 2.2z"/></svg>`;
+
+    function initStars() {
+      const wrap = document.getElementById('hudStars');
+      wrap.innerHTML = Array.from({ length: 5 }, () => STAR_SVG).join('');
+    }
+
+    function updateHUD() {
+      const passedM = Object.values(state.missionResults).filter((r) => r === 'passed').length;
+      const total = MISSIONS.length + BLITZ_CARDS.length;
+      const scoreCount = passedM + state.blitzScore;
+      const pct = Math.round((scoreCount / total) * 100);
+
+      let rp = state.blitzScore * 75;
+      MISSIONS.forEach((m) => {
+        if (state.missionResults[m.id] === 'passed') rp += m.rp;
+      });
+
+      document.getElementById('hudRp').textContent = rp;
+      document.getElementById('hudMissions').textContent = `${passedM}/${MISSIONS.length}`;
+      document.getElementById('hudBlitz').textContent = `${state.blitzScore}/${BLITZ_CARDS.length}`;
+      document.getElementById('hudPercent').textContent = `${pct}%`;
+      document.getElementById('hudBar').style.width = `${pct}%`;
+
+      const starsOn = Math.min(5, Math.floor((scoreCount / total) * 5 + 0.01));
+      document.querySelectorAll('#hudStars .vi-star-svg').forEach((svg, idx) => {
+        svg.classList.toggle('on', idx < starsOn);
+      });
+
+      const ranks = ['Стажёр', 'Оперуполномоченный', 'Следователь', 'Старший следователь', 'Прокурор района', 'Прокурор Леониды'];
+      document.getElementById('hudRank').textContent = ranks[starsOn] || ranks[0];
+    }
+
+    function renderCaseRail() {
+      const rail = document.getElementById('caseRail');
+      rail.innerHTML = MISSIONS.map((m, idx) => {
+        const res = state.missionResults[m.id];
+        const isCurrent = idx === state.missionIdx;
+        const statusText = res === 'passed' ? 'OK' : res === 'failed' ? 'ERR' : '—';
+        const statusColor = res === 'passed' ? 'var(--vi-teal)' : res === 'failed' ? 'var(--vi-rose)' : 'var(--vi-muted)';
+        return `
+          <button type="button" class="vi-case-btn ${isCurrent ? 'current' : ''} ${res || ''}" data-idx="${idx}">
+            <div class="flex items-center justify-between w-full vi-mono text-xs">
+              <span style="color: ${isCurrent ? 'var(--vi-amber)' : 'var(--vi-muted)'};">CASE ${m.num}</span>
+              <span style="color: ${statusColor}; font-weight: 700;">${statusText}</span>
+            </div>
+            <div class="text-xs font-semibold truncate w-full text-white">${m.shortTitle}</div>
+          </button>
+        `;
+      }).join('');
+
+      rail.querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => {
+          AudioEngine.autoStartOnGesture();
+          AudioEngine.sfxClick();
+          state.missionIdx = Number(b.dataset.idx);
+          setStageMood(null);
+          renderMission(true);
+        });
+      });
+    }
+
+    function renderMission(announceIntro = false) {
+      renderCaseRail();
+      const m = MISSIONS[state.missionIdx];
+      const board = document.getElementById('missionBoard');
+      const res = state.missionResults[m.id];
+      const locked = Boolean(res);
+
+      if (announceIntro) {
+        if (res === 'passed') {
+          setStageMood('passed');
+          setDialogue(m.passSpeaker, m.passLine, m.location);
+        } else if (res === 'failed') {
+          setStageMood('wasted');
+          setDialogue(m.failSpeaker, m.failLine, m.location);
+        } else {
+          setStageMood(null);
+          setDialogue(m.introSpeaker, m.introLine, m.location);
+        }
+      }
+
+      if (!state.missionSelections[m.id]) {
+        if (m.type === 'checklist' || m.type === 'audit') state.missionSelections[m.id] = [];
+        else if (m.type === 'dual') state.missionSelections[m.id] = {};
+        else state.missionSelections[m.id] = null;
+      }
+
+      let bodyHtml = '';
+
+      if (m.type === 'single') {
+        const picked = state.missionSelections[m.id];
+        bodyHtml = `
+          <div class="space-y-2">
+            ${m.options
+              .map((opt, idx) => {
+                const key = ['A', 'B', 'C', 'D'][idx];
+                let cls = '';
+                if (locked) {
+                  if (opt.id === m.correctId) cls = 'correct';
+                  else if (opt.id === picked) cls = 'wrong';
+                } else if (opt.id === picked) cls = 'selected';
+
+                return `
+                  <button type="button" class="vi-opt ${cls}" data-opt="${opt.id}" ${locked ? 'disabled' : ''}>
+                    <span class="vi-mono text-xs font-bold px-2 py-0.5 rounded shrink-0" style="background: rgba(243,239,230,0.08); color: var(--vi-amber);">${key}</span>
+                    <span>${opt.text}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+          ${
+            !locked
+              ? `<div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                   <span class="vi-mono text-xs" style="color: var(--vi-muted);">НАГРАДА: <strong style="color: var(--vi-gold);">+${m.rp} RP</strong></span>
+                   <button id="submitMissionBtn" type="button" class="vi-btn-primary" ${picked ? '' : 'disabled'}>Вынести решение</button>
+                 </div>`
+              : ''
+          }
+        `;
+      } else if (m.type === 'checklist' || m.type === 'audit') {
+        const isAudit = m.type === 'audit';
+        const pickedArr = state.missionSelections[m.id];
+        bodyHtml = `
+          <div class="${isAudit ? 'space-y-2' : 'grid grid-cols-1 md:grid-cols-2 gap-2.5'}">
+            ${m.items
+              .map((it, idx) => {
+                const isPicked = pickedArr.includes(it.id);
+                const targetTruth = isAudit ? it.isBug : it.allowed;
+                let cls = isPicked ? (isAudit ? 'flagged' : 'picked') : '';
+                let tagText = isPicked ? (isAudit ? 'ОШИБКА' : 'МОЖНО') : (isAudit ? `СТРОКА 0${idx + 1}` : 'НЕ ВЫБРАНО');
+                let tagStyle = isPicked
+                  ? isAudit
+                    ? 'background: rgba(255,107,74,0.2); color: var(--vi-coral);'
+                    : 'background: rgba(46,196,182,0.2); color: var(--vi-teal);'
+                  : 'background: rgba(243,239,230,0.06); color: var(--vi-muted);';
+
+                if (locked) {
+                  cls = 'locked ' + (isPicked === targetTruth ? 'res-ok' : 'res-bad');
+                  if (isAudit) {
+                    tagText = it.isBug ? 'БАГ УПК' : 'ВЕРНО';
+                    tagStyle = it.isBug
+                      ? 'background: rgba(232,72,107,0.22); color: #ff9cb0;'
+                      : 'background: rgba(46,196,182,0.2); color: var(--vi-teal);';
+                  } else {
+                    tagText = it.allowed ? 'РАЗРЕШЕНО' : 'ЗАПРЕЩЕНО';
+                    tagStyle = it.allowed
+                      ? 'background: rgba(46,196,182,0.2); color: var(--vi-teal);'
+                      : 'background: rgba(232,72,107,0.22); color: #ff9cb0;';
+                  }
+                }
+
+                return `
+                  <div class="vi-check-item ${cls}" data-item="${it.id}" role="checkbox" aria-checked="${isPicked}">
+                    <div class="space-y-0.5">
+                      <div class="text-sm font-medium text-white leading-snug">${it.label}</div>
+                      <div class="text-xs" style="color: var(--vi-muted);">${it.hint}</div>
+                    </div>
+                    <span class="vi-mono text-xs font-bold px-2 py-1 rounded shrink-0" style="${tagStyle}">${tagText}</span>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+          ${
+            !locked
+              ? `<div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                   <span class="vi-mono text-xs" style="color: var(--vi-muted);">
+                     ${isAudit ? `ОТМЕЧЕНО ОШИБОК: <strong class="text-white">${pickedArr.length} / 3</strong>` : `ОТМЕЧЕНО ДЕЙСТВИЙ: <strong class="text-white">${pickedArr.length}</strong>`}
+                     • НАГРАДА: <strong style="color: var(--vi-gold);">+${m.rp} RP</strong>
+                   </span>
+                   <button id="submitMissionBtn" type="button" class="vi-btn-primary" ${pickedArr.length > 0 ? '' : 'disabled'}>
+                     ${isAudit ? 'Завершить аудит' : 'Проверить протокол'}
+                   </button>
+                 </div>`
+              : ''
+          }
+        `;
+      } else if (m.type === 'dual') {
+        const pickedMap = state.missionSelections[m.id];
+        const allPicked = m.cases.every((c) => Boolean(pickedMap[c.id]));
+        bodyHtml = `
+          <div class="space-y-4">
+            ${m.cases
+              .map((c) => {
+                const picked = pickedMap[c.id];
+                return `
+                  <div class="p-4 rounded border space-y-2.5" style="background: #0e0e14; border-color: var(--vi-line);">
+                    <div class="vi-mono text-xs font-bold uppercase tracking-wider" style="color: var(--vi-teal);">${c.badge}</div>
+                    <p class="text-sm leading-relaxed m-0" style="color: #e4dfee;">${c.text}</p>
+                    <div class="space-y-2 pt-1">
+                      ${c.options
+                        .map((opt) => {
+                          let cls = '';
+                          if (locked) {
+                            if (opt.id === c.correctId) cls = 'correct';
+                            else if (opt.id === picked) cls = 'wrong';
+                          } else if (opt.id === picked) cls = 'selected';
+                          return `
+                            <button type="button" class="vi-opt ${cls}" data-case="${c.id}" data-opt="${opt.id}" ${locked ? 'disabled' : ''}>
+                              <span class="vi-mono text-xs shrink-0" style="color: ${picked === opt.id ? 'var(--vi-amber)' : 'var(--vi-muted)'};">${picked === opt.id ? '[x]' : '[ ]'}</span>
+                              <span>${opt.label}</span>
+                            </button>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+          ${
+            !locked
+              ? `<div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                   <span class="vi-mono text-xs" style="color: var(--vi-muted);">ОТВЕТЬ НА ОБА ЭПИЗОДА • НАГРАДА: <strong style="color: var(--vi-gold);">+${m.rp} RP</strong></span>
+                   <button id="submitMissionBtn" type="button" class="vi-btn-primary" ${allPicked ? '' : 'disabled'}>Подписать постановления</button>
+                 </div>`
+              : ''
+          }
+        `;
+      }
+
+      const verdictHtml = locked
+        ? `
+          <div class="p-4 sm:p-5 rounded ${res === 'passed' ? 'vi-verdict-passed' : 'vi-verdict-wasted'} space-y-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="vi-display text-2xl sm:text-3xl tracking-wider" style="color: ${res === 'passed' ? 'var(--vi-gold)' : 'var(--vi-rose)'};">
+                ${res === 'passed' ? 'MISSION PASSED' : 'WASTED // ОТМЕНЕНО ПРОКУРОРОМ'}
+              </div>
+              <div class="vi-mono text-xs uppercase font-bold" style="color: ${res === 'passed' ? 'var(--vi-teal)' : '#ff9cb0'};">
+                ${res === 'passed' ? `+${m.rp} RP ЗАЧИСЛЕНО` : '0 RP — РАЗБЕРИ ОШИБКУ'}
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed m-0" style="color: #eae5f2;">
+              <strong style="color: var(--vi-amber);">Основание по УПК РБ:</strong> ${m.explain}
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${res === 'failed' ? `<button id="retryMissionBtn" type="button" class="vi-btn-ghost">Переиграть дело</button>` : ''}
+              ${
+                state.missionIdx < MISSIONS.length - 1
+                  ? `<button id="nextMissionBtn" type="button" class="vi-btn-primary">Следующее дело →</button>`
+                  : `<button id="goBlitzBtn" type="button" class="vi-btn-primary">Перейти к Мини-блицу →</button>`
+              }
+            </div>
+          </div>
+        `
+        : '';
+
+      board.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b" style="border-color: var(--vi-line);">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 vi-mono text-xs uppercase tracking-wider mb-1">
+              <span style="color: var(--vi-coral); font-weight: 700;">CASE ${m.num} / ${MISSIONS.length}</span>
+              <span style="color: var(--vi-line-strong);">|</span>
+              <span style="color: var(--vi-teal);">${m.article}</span>
+            </div>
+            <h2 class="vi-display text-2xl sm:text-3xl text-white leading-tight m-0">${m.title}</h2>
+          </div>
+          <div class="vi-mono text-xs px-2.5 py-1 rounded border shrink-0" style="border-color: var(--vi-line); color: var(--vi-muted);">
+            ${m.location}
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-sm leading-relaxed" style="color: #dbd6e4;">
+          <p class="m-0">${m.story}</p>
+          <p class="m-0 font-semibold text-white pt-1">${m.task}</p>
+        </div>
+
+        ${bodyHtml}
+        ${verdictHtml}
+      `;
+
+      // Bind handlers
+      if (!locked) {
+        if (m.type === 'single') {
+          board.querySelectorAll('[data-opt]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              AudioEngine.autoStartOnGesture();
+              AudioEngine.sfxClick();
+              state.missionSelections[m.id] = btn.dataset.opt;
+              renderMission(false);
+            });
+          });
+        } else if (m.type === 'checklist' || m.type === 'audit') {
+          board.querySelectorAll('[data-item]').forEach((card) => {
+            card.addEventListener('click', () => {
+              AudioEngine.autoStartOnGesture();
+              AudioEngine.sfxClick();
+              const id = card.dataset.item;
+              const arr = state.missionSelections[m.id];
+              const pos = arr.indexOf(id);
+              if (pos >= 0) arr.splice(pos, 1);
+              else arr.push(id);
+              renderMission(false);
+            });
+          });
+        } else if (m.type === 'dual') {
+          board.querySelectorAll('[data-case]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              AudioEngine.autoStartOnGesture();
+              AudioEngine.sfxClick();
+              state.missionSelections[m.id][btn.dataset.case] = btn.dataset.opt;
+              renderMission(false);
+            });
+          });
+        }
+
+        const sub = document.getElementById('submitMissionBtn');
+        if (sub) sub.addEventListener('click', () => evaluateMission(m));
+      } else {
+        const retry = document.getElementById('retryMissionBtn');
+        if (retry) {
+          retry.addEventListener('click', () => {
+            AudioEngine.sfxClick();
+            delete state.missionResults[m.id];
+            delete state.missionSelections[m.id];
+            setStageMood(null);
+            updateHUD();
+            renderMission(true);
+          });
+        }
+        const next = document.getElementById('nextMissionBtn');
+        if (next) {
+          next.addEventListener('click', () => {
+            AudioEngine.sfxClick();
+            state.missionIdx += 1;
+            setStageMood(null);
+            renderMission(true);
+          });
+        }
+        const goBlitz = document.getElementById('goBlitzBtn');
+        if (goBlitz) {
+          goBlitz.addEventListener('click', () => {
+            AudioEngine.sfxClick();
+            switchTab('blitz');
+          });
+        }
+      }
+    }
+
+    function evaluateMission(m) {
+      let passed = false;
+      if (m.type === 'single') {
+        passed = state.missionSelections[m.id] === m.correctId;
+      } else if (m.type === 'checklist') {
+        const picked = state.missionSelections[m.id];
+        passed = m.items.every((it) => picked.includes(it.id) === it.allowed);
+      } else if (m.type === 'audit') {
+        const picked = state.missionSelections[m.id];
+        passed = m.items.every((it) => picked.includes(it.id) === it.isBug);
+      } else if (m.type === 'dual') {
+        const map = state.missionSelections[m.id];
+        passed = m.cases.every((c) => map[c.id] === c.correctId);
+      }
+
+      state.missionResults[m.id] = passed ? 'passed' : 'failed';
+      if (passed) {
+        AudioEngine.sfxPassed();
+        setStageMood('passed');
+        setDialogue(m.passSpeaker, m.passLine, m.location);
+      } else {
+        AudioEngine.sfxWasted();
+        setStageMood('wasted');
+        setDialogue(m.failSpeaker, m.failLine, m.location);
+      }
+
+      updateHUD();
+      renderMission(false);
+    }
+
+    /* =========================================================================
+       7. 10-ROUND MINI-BLITZ ENGINE
+       ========================================================================= */
+    function stopBlitzTimer() {
+      if (state.blitzInterval) {
+        clearInterval(state.blitzInterval);
+        state.blitzInterval = null;
+      }
+    }
+
+    function startBlitzTimer() {
+      stopBlitzTimer();
+      if (!state.blitzTimed || state.blitzAnswered || state.blitzIdx >= BLITZ_CARDS.length) return;
+      state.blitzTimeLeft = 15.0;
+      state.blitzInterval = setInterval(() => {
+        state.blitzTimeLeft = Math.max(0, +(state.blitzTimeLeft - 0.1).toFixed(1));
+        const fill = document.getElementById('blitzTimerFill');
+        const txt = document.getElementById('blitzTimerTxt');
+        if (fill) fill.style.width = `${(state.blitzTimeLeft / 15) * 100}%`;
+        if (txt) txt.textContent = `${state.blitzTimeLeft.toFixed(1)}s`;
+        if (state.blitzTimeLeft <= 0) {
+          stopBlitzTimer();
+          answerBlitz(null, true);
+        }
+      }, 100);
+    }
+
+    function renderBlitz(announce = false) {
+      const stage = document.getElementById('blitzStage');
+      const streakTag = document.getElementById('blitzStreakTag');
+      const timerLabel = document.getElementById('blitzTimerLabel');
+
+      timerLabel.textContent = state.blitzTimed ? 'ВКЛ' : 'ВЫКЛ';
+      timerLabel.style.color = state.blitzTimed ? 'var(--vi-teal)' : 'var(--vi-muted)';
+
+      if (state.blitzStreak >= 2) {
+        streakTag.classList.remove('hidden');
+        streakTag.textContent = `STREAK x${state.blitzStreak}`;
+      } else {
+        streakTag.classList.add('hidden');
+      }
+
+      if (state.blitzIdx >= BLITZ_CARDS.length) {
+        stopBlitzTimer();
+        const pct = Math.round((state.blitzScore / BLITZ_CARDS.length) * 100);
+        setStageMood(pct >= 70 ? 'passed' : 'wasted');
+        setDialogue(
+          pct >= 70 ? 'lucia' : 'jason',
+          pct >= 70
+            ? `Результат ${state.blitzScore} из ${BLITZ_CARDS.length}. С тобой шутить на стадии ВУД себе дороже.`
+            : `Только ${state.blitzScore} из ${BLITZ_CARDS.length}. Открой вкладку «Кодекс УПК РБ» и возьми реванш.`,
+          'DISPATCH // ИТОГИ БЛИЦА'
+        );
+
+        stage.innerHTML = `
+          <div class="p-6 rounded ${pct >= 70 ? 'vi-verdict-passed' : 'vi-verdict-wasted'} space-y-4">
+            <div class="vi-display text-3xl" style="color: ${pct >= 70 ? 'var(--vi-gold)' : 'var(--vi-rose)'};">
+              ${pct === 100 ? 'ИДЕАЛЬНАЯ СМЕНА • 10/10' : pct >= 70 ? 'BLITZ PASSED' : 'WASTED // ТРЕБУЕТСЯ ПОВТОР'}
+            </div>
+            <div class="grid grid-cols-3 gap-3 max-w-md">
+              <div class="p-3 rounded border" style="border-color: var(--vi-line); background: #0e0e14;">
+                <div class="vi-mono text-xs" style="color: var(--vi-muted);">ВЕРНО</div>
+                <div class="vi-display text-2xl text-white">${state.blitzScore}/${BLITZ_CARDS.length}</div>
+              </div>
+              <div class="p-3 rounded border" style="border-color: var(--vi-line); background: #0e0e14;">
+                <div class="vi-mono text-xs" style="color: var(--vi-muted);">СЕРИЯ</div>
+                <div class="vi-display text-2xl" style="color: var(--vi-amber);">x${state.blitzBestStreak}</div>
+              </div>
+              <div class="p-3 rounded border" style="border-color: var(--vi-line); background: #0e0e14;">
+                <div class="vi-mono text-xs" style="color: var(--vi-muted);">БОНУС</div>
+                <div class="vi-display text-2xl" style="color: var(--vi-teal);">+${state.blitzScore * 75}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="blitzReplayBtn" type="button" class="vi-btn-primary">Пройти блиц заново</button>
+              <button id="blitzToCodeBtn" type="button" class="vi-btn-ghost">Открыть Кодекс УПК РБ</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('blitzReplayBtn').addEventListener('click', resetBlitz);
+        document.getElementById('blitzToCodeBtn').addEventListener('click', () => switchTab('dossier'));
+        return;
+      }
+
+      const card = BLITZ_CARDS[state.blitzIdx];
+      if (announce && !state.blitzAnswered) {
+        setStageMood(null);
+        setDialogue(
+          card.speaker,
+          `Сигнал ${state.blitzIdx + 1} из ${BLITZ_CARDS.length}. Проверь утверждение по ${card.tag} — правда или процессуальный фейк?`,
+          `HOT PURSUIT • СИГНАЛ 0${state.blitzIdx + 1}`.replace('010', '10')
+        );
+      }
+
+      const barsHtml = BLITZ_CARDS.map((_, i) => {
+        const h = state.blitzHistory[i];
+        let bg = 'rgba(243,239,230,0.12)';
+        if (h) bg = h.correct ? 'var(--vi-teal)' : 'var(--vi-rose)';
+        else if (i === state.blitzIdx) bg = 'var(--vi-amber)';
+        return `<span style="flex:1; height:4px; border-radius:2px; background:${bg};"></span>`;
+      }).join('');
+
+      const res = state.blitzAnswered ? state.blitzHistory[state.blitzIdx] : null;
+
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between vi-mono text-xs">
+            <span style="color: var(--vi-muted);">СИГНАЛ <strong class="text-white">${state.blitzIdx + 1}</strong> / ${BLITZ_CARDS.length}</span>
+            <span style="color: var(--vi-teal);">${card.tag}</span>
+          </div>
+
+          <div class="flex gap-1.5">${barsHtml}</div>
+
+          ${
+            state.blitzTimed
+              ? `<div class="space-y-1">
+                   <div class="flex justify-between vi-mono text-xs">
+                     <span style="color: var(--vi-coral);">ТАЙМЕР ПЕРЕХВАТА</span>
+                     <span id="blitzTimerTxt" class="text-white">${state.blitzTimeLeft.toFixed(1)}s</span>
+                   </div>
+                   <div style="height: 3px; background: rgba(243,239,230,0.12); overflow: hidden;">
+                     <div id="blitzTimerFill" style="height: 100%; width: ${(state.blitzTimeLeft / 15) * 100}%; background: linear-gradient(90deg, var(--vi-teal), var(--vi-amber), var(--vi-rose)); transition: width 0.1s linear;"></div>
+                   </div>
+                 </div>`
+              : ''
+          }
+
+          <div class="p-6 rounded border text-center" style="background: #0d0d13; border-color: var(--vi-line-strong);">
+            <div class="vi-mono text-xs uppercase tracking-widest mb-2" style="color: var(--vi-muted);">РАПОРТ СМЕНЫ</div>
+            <p class="text-base sm:text-lg font-semibold leading-relaxed text-white m-0">«${card.statement}»</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btnBTrue" type="button" class="vi-blitz-choice is-true" ${state.blitzAnswered ? 'disabled' : ''}>
+              <div class="vi-display text-xl" style="color: var(--vi-teal);">ПРАВДА</div>
+              <div class="text-xs mt-0.5" style="color: var(--vi-muted);">Соответствует УПК РБ</div>
+            </button>
+            <button id="btnBFalse" type="button" class="vi-blitz-choice is-false" ${state.blitzAnswered ? 'disabled' : ''}>
+              <div class="vi-display text-xl" style="color: var(--vi-rose);">ФЕЙК</div>
+              <div class="text-xs mt-0.5" style="color: var(--vi-muted);">Процессуальный баг</div>
+            </button>
+          </div>
+
+          ${
+            res
+              ? `<div class="p-4 rounded ${res.correct ? 'vi-verdict-passed' : 'vi-verdict-wasted'} space-y-3">
+                   <div class="flex flex-wrap items-center justify-between gap-2">
+                     <div class="vi-display text-xl" style="color: ${res.correct ? 'var(--vi-gold)' : 'var(--vi-rose)'};">
+                       ${res.timedOut ? 'ВРЕМЯ ВЫШЛО' : res.correct ? 'ВЕРНО • +75 RP' : 'ОШИБКА'}
+                     </div>
+                     <button id="btnBNext" type="button" class="vi-btn-primary">
+                       ${state.blitzIdx < BLITZ_CARDS.length - 1 ? 'Далее →' : 'Итоги блица'}
+                     </button>
+                   </div>
+                   <p class="text-sm leading-relaxed m-0" style="color: #eae5f2;">${card.explain}</p>
+                 </div>`
+              : ''
+          }
+        </div>
+      `;
+
+      if (!state.blitzAnswered) {
+        document.getElementById('btnBTrue').addEventListener('click', () => answerBlitz(true, false));
+        document.getElementById('btnBFalse').addEventListener('click', () => answerBlitz(false, false));
+        startBlitzTimer();
+      } else {
+        document.getElementById('btnBNext').addEventListener('click', () => {
+          AudioEngine.sfxClick();
+          state.blitzIdx += 1;
+          state.blitzAnswered = false;
+          state.blitzTimeLeft = 15.0;
+          renderBlitz(true);
+        });
+      }
+    }
+
+    function answerBlitz(choice, timedOut) {
+      if (state.blitzAnswered) return;
+      AudioEngine.autoStartOnGesture();
+      stopBlitzTimer();
+      const card = BLITZ_CARDS[state.blitzIdx];
+      const correct = !timedOut && choice === card.isTrue;
+
+      state.blitzAnswered = true;
+      state.blitzHistory[state.blitzIdx] = { correct, timedOut };
+
+      if (correct) {
+        state.blitzScore += 1;
+        state.blitzStreak += 1;
+        if (state.blitzStreak > state.blitzBestStreak) state.blitzBestStreak = state.blitzStreak;
+        AudioEngine.sfxPassed();
+        setStageMood('passed');
+        setDialogue(card.speaker, `Точно. ${card.explain}`, null);
+      } else {
+        state.blitzStreak = 0;
+        AudioEngine.sfxWasted();
+        setStageMood('wasted');
+        setDialogue(card.speaker === 'lucia' ? 'jason' : 'lucia', `Промах. ${card.explain}`, null);
+      }
+
+      updateHUD();
+      renderBlitz(false);
+    }
+
+    function resetBlitz() {
+      AudioEngine.sfxClick();
+      stopBlitzTimer();
+      state.blitzIdx = 0;
+      state.blitzAnswered = false;
+      state.blitzScore = 0;
+      state.blitzStreak = 0;
+      state.blitzHistory = [];
+      state.blitzTimeLeft = 15.0;
+      setStageMood(null);
+      updateHUD();
+      renderBlitz(true);
+    }
+
+    /* =========================================================================
+       8. NAVIGATION & GLOBAL EVENTS
+       ========================================================================= */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.vi-nav-btn').forEach((b) => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.getElementById('panel-missions').classList.toggle('hidden', tab !== 'missions');
+      document.getElementById('panel-blitz').classList.toggle('hidden', tab !== 'blitz');
+      document.getElementById('panel-dossier').classList.toggle('hidden', tab !== 'dossier');
+
+      if (tab === 'blitz') {
+        renderBlitz(true);
+      } else {
+        stopBlitzTimer();
+        if (tab === 'missions') renderMission(true);
+        else {
+          setStageMood(null);
+          setDialogue('lucia', 'Справочник по главам 20–21 УПК Республики Беларусь. Пролистай перед финальным аудитом.', 'АРХИВ • КОДЕКС УПК РБ');
+        }
+      }
+    }
+
+    document.querySelectorAll('.vi-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        AudioEngine.autoStartOnGesture();
+        AudioEngine.sfxClick();
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    // Clickable Lucia & Jason portraits!
+    document.getElementById('cardLucia').addEventListener('click', () => {
+      AudioEngine.autoStartOnGesture();
+      AudioEngine.sfxClick();
+      const line = LUCIA_BARKS[barkIdx % LUCIA_BARKS.length];
+      barkIdx += 1;
+      setDialogue('lucia', line, null);
+    });
+    document.getElementById('cardJason').addEventListener('click', () => {
+      AudioEngine.autoStartOnGesture();
+      AudioEngine.sfxClick();
+      const line = JASON_BARKS[barkIdx % JASON_BARKS.length];
+      barkIdx += 1;
+      setDialogue('jason', line, null);
+    });
+
+    document.getElementById('audioToggleBtn').addEventListener('click', () => {
+      AudioEngine.toggle();
+    });
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+      AudioEngine.setVolume(Number(e.target.value) / 100);
+    });
+
+    document.getElementById('blitzTimerBtn').addEventListener('click', () => {
+      AudioEngine.autoStartOnGesture();
+      AudioEngine.sfxClick();
+      state.blitzTimed = !state.blitzTimed;
+      state.blitzTimeLeft = 15.0;
+      stopBlitzTimer();
+      renderBlitz(false);
+    });
+    document.getElementById('blitzRestartBtn').addEventListener('click', resetBlitz);
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      AudioEngine.sfxClick();
+      stopBlitzTimer();
+      state.missionIdx = 0;
+      state.missionResults = {};
+      state.missionSelections = {};
+      state.blitzIdx = 0;
+      state.blitzAnswered = false;
+      state.blitzScore = 0;
+      state.blitzStreak = 0;
+      state.blitzBestStreak = 0;
+      state.blitzHistory = [];
+      state.blitzTimeLeft = 15.0;
+      setStageMood(null);
+      updateHUD();
+      if (state.activeTab === 'blitz') renderBlitz(true);
+      else renderMission(true);
+    });
+
+    // Init
+    initStars();
+    updateHUD();
+    renderMission(true);
+  </script>
+</body>
+</html>
